@@ -13,3 +13,6 @@ export * from './provinces.js';
 export * from './taksa.js';
 export * from './natal.js';
 export * from './textbook.js';
+export * from './dignity.js';
+export * from './relations.js';
+export { rasiChartSvg, readRasiWatermark, RASI_CHART_COLORS, type RasiChartOptions, type RasiChartColors } from './chart-svg.js';

@@ -26,6 +26,14 @@ runtime dependencies, and no install scripts.
 - **Tables cannot be tampered with.** Exported tables (`BODIES`, `SUN_EQUATION`,
   `OFFICIAL_YEAR_TYPES`, `RISING_SAMANYA`, …) are frozen, so other code in the same process
   cannot change the results.
+- **The chart image is inert.** `rasiChartSvg` returns well-formed SVG text with no scripts,
+  event attributes, links, external references or stylesheet. Every text it writes is escaped, a
+  title with characters XML cannot hold is refused, colours must be hex codes, and the size is
+  bounded. Styles are attributes on each element and ids are derived from the content, so it can
+  be shown with `<img>`, served as `image/svg+xml`, or placed inline without affecting the page.
+- **The watermark is not a signature.** Anyone can edit an SVG file or draw the same mark with
+  this open-source library. To prove a chart came from your service, pass your own code (for
+  example an HMAC under a key only you hold) as `watermark` and check it with that key.
 
 ## AI tools and the command line
 

@@ -7,8 +7,11 @@
  */
 import {
   BODIES, RETROGRADE_BODIES, MINUTES_PER_DAY, THAI_TIME_OFFSET_MINUTES, LMT_OFFSET_MINUTES, clock, endOfDay, fromThaiTime,
-  ingresses, momentDate, positions, retrogrades, type Body, type Moment, type RetrogradeBody,
+  ingresses, isRetrograde, momentDate, positions, retrogrades, type Body, type Moment, type RetrogradeBody,
 } from '../astro.js';
+import { rasiChartSvg } from '../chart-svg.js';
+import { DIGNITY_KEYS, dignities } from '../dignity.js';
+import { tanusesh } from '../relations.js';
 import { buddhistHolyDays, holyDays } from '../holidays.js';
 import { fromJdn, toJdn, type YMD } from '../julian.js';
 import { toThaiLunar, yearAnimal } from '../lunar.js';
@@ -79,6 +82,7 @@ const chartPoint: JsonSchema = {
     nakshatra: { type: 'object', properties: { index: S.int('นักษัตร 1–27', 1, 27), th: S.str('Thai name'), quarter: S.int('บาท', 1, 4), reuk: S.str('ฤกษ์ group') } },
     navamsa: { type: 'object', properties: { part: S.int('Ninth of the sign', 1, 9), sign: S.int('Sign', 0, 11) } },
     drekkana: { type: 'object', properties: { part: S.int('Third of the sign', 1, 3), sign: S.int('Sign', 0, 11) } },
+    dignities: { type: 'array', description: 'มาตรฐานดาว in this sign (bodies only)', items: { enum: [...DIGNITY_KEYS] } },
   },
   required: [...(OUT_POSITION.required ?? []), 'house', 'nakshatra', 'navamsa', 'drekkana'],
 };
@@ -159,12 +163,46 @@ export const TOOLS: readonly Tool[] = [
     name: 'natal_chart',
     description: "Thai birth chart (ดวงกำเนิด): the ascendant (ลัคนา, อันโตนาทีสามัญ) and ten bodies, each with house (ภพ), นักษัตร and บาท, ฤกษ์ group, นวางศ์ and ตรียางศ์. Give the birthplace for the real sunrise (else 06:00). `sun` chooses the ascendant method: 'sunrise' (สมผุสอาทิตย์อุทัย, default) or 'birth'.",
     inputSchema: S.obj({ date: DATE, time: TIME, place: PLACE, sun: { type: 'string', enum: ['sunrise', 'birth'], description: 'Ascendant method' } }, ['date', 'time']),
-    outputSchema: S.obj({ at: OUT_THAI_CLOCK, sunriseAlmanacMinute: { type: 'number' }, ascendant: chartPoint, bodies: bodyMap(chartPoint) }, ['at', 'ascendant', 'bodies']),
+    outputSchema: S.obj({
+      at: OUT_THAI_CLOCK, sunriseAlmanacMinute: { type: 'number' }, ascendant: chartPoint, bodies: bodyMap(chartPoint),
+      tanusesh: S.int('ตนุเศษ: planet 1 อาทิตย์ … 7 เสาร์', 1, 7),
+    }, ['at', 'ascendant', 'bodies', 'tanusesh']),
     run: ({ date, time, place, sun }) => {
       const at = momentOf(date as YMD, time as ClockTime);
       const sunrise = sunriseFor(place as Place, at);
       const chart = natalChart({ at, sunrise, sun: (sun as AscendantSun | undefined) ?? 'sunrise' });
-      return { at: thaiClock(at), sunriseAlmanacMinute: sunrise, ...chart };
+      const bodies = Object.fromEntries(BODIES.map((b) => [b, { ...chart.bodies[b], dignities: dignities(b, chart.bodies[b].sign) }]));
+      return { at: thaiClock(at), sunriseAlmanacMinute: sunrise, ascendant: chart.ascendant, bodies, tanusesh: tanusesh(chart) };
+    },
+  },
+  {
+    name: 'rasi_chart',
+    description: 'The Thai round chart (ดวงราศีจักร) of a birth as an SVG image (a string): เมษ at the top, signs counter-clockwise, planets as Thai numerals, ล for the ascendant, the Sun\'s degree in the centre. Options add the sign lords, house names, transits for a date (ดวงจร), พักร์ marks and ตนุเศษ (×). The chart carries the default faint "suriyayatra" watermark.',
+    inputSchema: S.obj({
+      date: DATE, time: TIME, place: PLACE, sun: { type: 'string', enum: ['sunrise', 'birth'], description: 'Ascendant method' },
+      center: { type: 'string', enum: ['sun', 'ascendant', 'none'], description: 'What the centre square shows (default sun)' },
+      centerLabel: { type: 'boolean', description: 'Write อาทิตย์ or ลัคนา above the centre degree (default off, as the texts do)' },
+      rulers: { type: 'boolean', description: 'Show the lord of each sign' },
+      houses: { type: 'boolean', description: 'Show house names around the chart' },
+      tanusesh: { type: 'boolean', description: 'Mark ตนุเศษ with ×' },
+      retrograde: { type: 'boolean', description: 'Mark retrograde planets with พ, by the day as the almanac gives it (24:00); a birth on the day a planet turns takes that day\'s state' },
+      transitDate: { ...DATE, description: 'Draw the transits (ดวงจร) of this date, at 24:00 almanac time' },
+      size: S.int('Width and height in pixels', 200, 1200),
+    }, ['date', 'time']),
+    outputSchema: S.obj({ svg: S.str('A standalone SVG document') }, ['svg']),
+    run: ({ date, time, place, sun, center, centerLabel, rulers, houses, tanusesh: tanu, retrograde, transitDate, size }) => {
+      const d = date as YMD;
+      const at = momentOf(d, time as ClockTime);
+      const chart = natalChart({ at, sunrise: sunriseFor(place as Place, at), sun: (sun as AscendantSun | undefined) ?? 'sunrise' });
+      const retroAt = (day: YMD) => (retrograde ? RETROGRADE_BODIES.filter((b) => isRetrograde(b, day)) : []);
+      const t = transitDate as YMD | undefined;
+      return {
+        svg: rasiChartSvg(chart, {
+          size: (size as number | undefined) ?? 600, center: center as 'sun' | 'ascendant' | 'none' | undefined, centerLabel: centerLabel as boolean | undefined,
+          rulers: rulers as boolean | undefined, houses: houses as boolean | undefined, tanusesh: tanu as boolean | undefined,
+          retrograde: retroAt(momentDate(at)), transit: t ? positions(t) : null, transitRetrograde: t ? retroAt(t) : [],
+        }),
+      };
     },
   },
   {

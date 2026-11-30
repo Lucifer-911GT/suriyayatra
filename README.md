@@ -6,15 +6,23 @@
 - **สมผุสดาว** — อาทิตย์ จันทร์ อังคาร พุธ พฤหัสบดี ศุกร์ เสาร์ ราหู เกตุ มฤตยู และเวลาย้ายราศี
 - **ลัคนา** ด้วยอันโตนาที จากเวลาอาทิตย์ขึ้นจริงของ 77 จังหวัดหรือพิกัดใดก็ได้ และ**วันเกิดทางโหราศาสตร์** (ก่อน 06:00 นับเป็นวันก่อน, พุธกลางคืน)
 - **ดวงกำเนิด** — ภพ นักษัตรและบาท ฤกษ์ 9 หมู่ นวางศ์ ตรียางศ์ ของลัคนาและดาวทั้ง 10 ดวง และ**ทักษา**
-- **เครื่องมือสำหรับ AI** — JSON Schema ของ 10 เครื่องมือ (`suriyayatra/tools`) และ CLI สำหรับ agent หรือภาษาอื่น
+- **มาตรฐานดาวและความสัมพันธ์** — เกษตร ประ อุจ นิจ มหาจักร จุลจักร ราชาโชค เทวีโชค อุจจาวิลาส อุจจาภิมุข เจ้าเรือน กุม เล็ง โยค ตรีโกณ คู่ดาว และตนุเศษ
+- **ดวงราศีจักร** เป็นภาพ SVG ตามแบบในตำรา เลือกแสดงเจ้าเรือน ชื่อภพ ดวงจร พักร์ และตนุเศษได้
+- **เครื่องมือสำหรับ AI** — JSON Schema ของ 11 เครื่องมือ (`suriyayatra/tools`) และ CLI สำหรับ agent หรือภาษาอื่น
 - **ฤกษ์ตามตำรา** — กาลโยค ดิถีดี/ร้าย วันห้าม (มหาสูญ ทรธึก อายกรรมพลาย กระทิงวัน วันดับ วันศูนย์) ดิถีเรียงหมอน และฤกษ์บนรายวัน
 
 ```bash
 npm install suriyayatra
 ```
 
+**คู่มือฉบับเต็ม:** [docs/](docs/README.md) — แนวคิด วิธีใช้ทุกฟังก์ชัน ตัวอย่างการใช้งานจริง และอ้างอิง API ทั้งหมด
+
+## ตัวอย่าง
+
+### ปฏิทินจันทรคติ วันพระ และศักราช
+
 ```ts
-import { toThaiLunar, fromThaiLunar, buddhistHolyDays, holyDays, eraYear, yearType } from 'suriyayatra';
+import { toThaiLunar, fromThaiLunar, buddhistHolyDays, holyDays, eraYear, yearType, yearAnimal } from 'suriyayatra';
 
 toThaiLunar({ year: 2026, month: 11, day: 24 }).label;   // "ขึ้น 15 ค่ำ เดือน 12"
 toThaiLunar(new Date());                                 // a Date is read as Thai time (UTC+7)
@@ -32,13 +40,13 @@ yearAnimal({ year: 2026, month: 3, day: 19 }).th;      // "มะเมีย" �
 ### สมผุสดาวและลัคนา
 
 ```ts
-import { positions, signChanges, clock, fromThaiTime, ascendant, position, birthWeekday } from 'suriyayatra';
+import { positions, signChanges, ingresses, retrogrades, clock, fromThaiTime, ascendant, position, birthWeekday } from 'suriyayatra';
 
 positions({ year: 2026, month: 11, day: 21 }).sun;       // { signTh: 'พิจิก', degree: 4, minute: 39, … } ณ 24:00 น.
 positions(fromThaiTime({ year: 1984, month: 11, day: 15 }, 11, 30)).moon; // ณ เวลาที่ระบุ (เวลาประเทศไทย)
 
 signChanges({ year: 2026, month: 11, day: 17 }).map((c) => [c.body, clock(c.minute), c.to]);
-// [['sun', '09:44', 7]] — อาทิตย์ย้ายเข้าพิจิก (เวลาท้องถิ่นกรุงเทพฯ UTC+06:42)
+// [['moon', '09:26', 10], ['sun', '09:44', 7]] — จันทร์ยกเข้ากุมภ์ อาทิตย์ย้ายเข้าพิจิก (เวลาท้องถิ่นกรุงเทพฯ UTC+06:42)
 
 // ดาวย้ายราศีทั้งช่วง (รวมการกระพริบข้ามขอบราศีให้เหลือครั้งเดียว)
 ingresses(['rahu', 'jupiter'], { year: 2026, month: 11, day: 1 }, { year: 2027, month: 12, day: 31 });
@@ -72,9 +80,37 @@ moonNakshatras({ year: 2026, month: 7, day: 27 }).map((r) => [r.reuk, clock(r.fr
 // [['thalittho', '00:00'], ['mahatthano', '08:12']] — ตรงกับปฏิทินโหร (UTC+06:42)
 ```
 
+### ดวงราศีจักร มาตรฐานดาว และความสัมพันธ์
+
+![ดวงราศีจักรแบบในตำรา](docs/rasi-chart.svg) ![ดวงเดียวกัน เปิดเจ้าเรือน ชื่อภพ ดวงจร พักร์ และตนุเศษ](docs/rasi-chart-options.svg)
+
+ดวงตัวอย่างในตำรา *โหราศาสตร์เบื้องต้นและการใช้ฤกษ์* (2 เม.ย. 2504 16:30 น.): ซ้ายเป็นค่าเริ่มต้นแบบในตำรา ขวาเปิดเจ้าเรือน ชื่อภพ ดวงจรวันที่ 26 พ.ย. 2569 เครื่องหมายพักร์ (พ) และตนุเศษ (×)
+
+```ts
+import { natalChart, fromThaiTime, rasiChartSvg, dignities, chartAspects, houseLord, tanusesh, positions } from 'suriyayatra';
+
+const chart = natalChart({ at: fromThaiTime({ year: 1961, month: 4, day: 2 }, 16, 30) });
+rasiChartSvg(chart);                       // '<svg …>' เมษอยู่บน อาทิตย์ ๑๙° ในช่องกลาง ลัคนาเป็น ล
+rasiChartSvg(chart, { rulers: true, houses: true, tanusesh: true, transit: positions({ year: 2026, month: 11, day: 26 }) });
+
+dignities('mercury', chart.bodies.mercury.sign); // ['pra', 'nich'] — พุธอยู่มีน
+tanusesh(chart);                           // 7 (เสาร์)
+houseLord(chart, 1);                       // 4 — เจ้าเรือนตนุ (ลัคนากันย์)
+chartAspects(chart);                       // [{ from: 'ascendant', to: 'sun', kind: 'leng', strength: 100 }, …] แต่ละทิศมีรายการเดียว
+```
+
+- ค่าเริ่มต้นของภาพเป็นแบบในตำรา: ช่องกลางมีแค่องศาอาทิตย์ ไม่มีคำกำกับ ตัวเลือก (`rulers`, `houses`, `tanusesh`, `retrograde`, `transit`, `transitRetrograde`, `centerLabel`) ปิดไว้ทั้งหมด และปรับ `center`, `colors`, `size`, `title` ได้
+- ภาพเป็นข้อความ SVG ล้วน ไม่มีสคริปต์ ลิงก์ภายนอก หรือ stylesheet จึงใช้กับ `<img>` หรือวางในหน้าเว็บตรงๆ ก็ได้ ข้อความทุกตัว escape แล้ว สีรับเฉพาะรหัส hex ตัวเลขดาวถูกวางให้อยู่ในช่องของราศีเสมอ แม้ดาวทั้งหมดจะอยู่ราศีเดียว
+- **ลายน้ำ** มีสองชั้น: ข้อความจางมาก (ต่างจากพื้นหลังราว 1–2 ระดับสีจาก 255 ซึ่งต่ำกว่าที่ตาแยกได้แม้ขยายภาพ) ปูทแยงทั่วภาพ ตาแทบมองไม่เห็น แต่ดึง contrast แล้วอ่านได้ แม้ภาพผ่านการแคปหน้าจอหรือบันทึกเป็น JPEG และข้อความเดียวกันเก็บใน `<metadata>` อ่านกลับด้วย `readRasiWatermark(svg)` ค่าเริ่มต้นคือ "suriyayatra" ปิดได้ด้วย `watermark: false` หรือ `null` ถ้าภาพถูกบีบอัดแรง ย่อเล็กมาก หรือครอปบางส่วน ลายน้ำจางอาจหายไป แต่ใน `<metadata>` ยังอยู่ตราบที่ไฟล์ SVG ไม่ถูกแก้
+  - ไฟล์ SVG แก้ได้และไลบรารีเปิดซอร์ส ลายน้ำ "suriyayatra" จึงบอกได้แค่ว่าภาพมาจากไลบรารีนี้ ถ้าจะพิสูจน์ว่าภาพมาจากบริการของคุณ ให้ส่งรหัสที่มีแต่คุณสร้างได้ เช่น HMAC ของข้อมูลดวงด้วยกุญแจลับของคุณ (ไม่เกิน 64 ตัวอักษร) แล้วตรวจด้วยกุญแจเดียวกัน
+- เจ้าเรือนกุมภ์แสดงเป็น ๗-๘ ตามผังในตำรา แต่ `signRuler` และ `houseLord` นับเป็นเสาร์ (๗)
+- มาตรฐานดาวนับตามราศี ตำราไม่ได้ให้องศา เกตุและมฤตยูไม่มีมาตรฐาน
+- `chartAspects` บอกว่าจุดหนึ่งส่งกระแสถึงอีกจุดเท่าไร แต่ละทิศมีรายการเดียว จึงรวมกำลังต่อดาวได้ตรงๆ ทิศที่อังคาร พฤหัสบดี หรือเสาร์ส่งกระแสพิเศษจะเป็น `special` 100 แทนความสัมพันธ์ปกติของทิศนั้น (ถ้ามี)
+- เครื่องมือ `rasi_chart` ใส่เครื่องหมาย พ ของดวงเดิมตามสถานะพักร์ของวันเกิดในปฏิทิน (24:00 น.) ถ้าเรียก `rasiChartSvg` เอง ผู้เรียกเป็นคนบอกว่าดาวดวงไหนพักร์
+
 ### เครื่องมือสำหรับ AI และ CLI
 
-ให้โมเดล AI หรือโปรแกรมภาษาอื่นเรียกการคำนวณผ่าน JSON แทนการเดาเอง มี 10 เครื่องมือ: `thai_lunar_date`, `holy_days`, `buddhist_holy_days`, `planet_positions`, `sign_changes`, `retrogrades`, `natal_chart`, `taksa`, `thai_day_rules`, `sunrise`
+ให้โมเดล AI หรือโปรแกรมภาษาอื่นเรียกการคำนวณผ่าน JSON แทนการเดาเอง มี 11 เครื่องมือ: `thai_lunar_date`, `holy_days`, `buddhist_holy_days`, `planet_positions`, `sign_changes`, `retrogrades`, `natal_chart`, `rasi_chart`, `taksa`, `thai_day_rules`, `sunrise`
 
 ```ts
 import { getTools, executeTool } from 'suriyayatra/tools';
@@ -84,6 +120,8 @@ executeTool('thai_lunar_date', { date: { year: 2026, month: 11, day: 24 } });
 // { ok: true, tool: 'thai_lunar_date', version: 1, data: { label: 'ขึ้น 15 ค่ำ เดือน 12', holyDay: true, yearAnimal: 'มะเมีย', … } }
 executeTool('thai_lunar_date', { date: { year: 2026, month: 13, day: 1 } });
 // { ok: false, …, error: { code: 'invalid_input', message: '/date/month must be ≤ 12', path: '/date/month' } }
+executeTool('rasi_chart', { date: { year: 1961, month: 4, day: 2 }, time: { hour: 16, minute: 30 }, rulers: true, transitDate: { year: 2026, month: 11, day: 26 } });
+// { ok: true, tool: 'rasi_chart', version: 1, data: { svg: '<svg …>' } } — ดวงราศีจักรพร้อมดวงจร
 ```
 
 ```bash
@@ -91,8 +129,13 @@ npx suriyayatra tools                                # รายชื่อเ�
 npx suriyayatra schema natal_chart                   # JSON Schema ขาเข้าและขาออก
 echo '{"be": 2569}' | npx suriyayatra call buddhist_holy_days
 npx suriyayatra call natal_chart --input birth.json  # exit 0 สำเร็จ, 1 ข้อมูลไม่ผ่าน, 2 ใช้คำสั่งผิด
+
+# ดวงราศีจักรเป็นไฟล์ภาพ (ใช้ jq ดึง SVG ออกจากผล)
+echo '{"date":{"year":1961,"month":4,"day":2},"time":{"hour":16,"minute":30},"place":{"province":10},"rulers":true,"houses":true}' \
+  | npx suriyayatra call rasi_chart | jq -r .data.svg > chart.svg
 ```
 
+- `rasi_chart` ใส่ลายน้ำค่าเริ่มต้นเสมอ ตั้งสี ชื่อภาพ หรือลายน้ำผ่านเครื่องมือไม่ได้ และขนาดภาพได้ 200–1200 px (ในไลบรารีได้ถึง 4000)
 - ขาเข้าใช้วันที่ ค.ศ. และ**เวลาประเทศไทย** ผลที่เป็นเวลาให้ทั้งเวลาปฏิทินโหร (UTC+06:42) และเวลาไทย
 - `executeTool` ไม่ throw: ตรวจกับ schema ก่อนทุกครั้ง ปฏิเสธ field ที่ไม่รู้จัก ข้อความ error ไม่สะท้อนค่าที่ส่งเข้ามา
 - ช่วงวันมีเพดานตายตัว (`TOOL_LIMITS`: วันพระ 400 วัน ย้ายราศี 366 วัน ดาวพักร์ 3,660 วัน) ผู้เรียกเพิ่มเองไม่ได้ CLI รับ input ไม่เกิน 1 MB
@@ -110,6 +153,7 @@ npx suriyayatra call natal_chart --input birth.json  # exit 0 สำเร็จ
 - **ลัคนา:** โหราวิทยา ภาค 1 (อันโตนาทีสามัญ)
 - **ฤกษ์และดิถี:** หลวงวิศาลดรุณกร *คัมภีร์โหราศาสตร์ไทยมาตรฐาน* และปฏิทินโหราศาสตร์ไทยของ อ.ทองเจือ อ่างแก้ว
 - **เวลาอาทิตย์ขึ้น:** J. Meeus, *Astronomical Algorithms*
+- **มาตรฐานดาว ความสัมพันธ์ และดวงราศีจักร:** *กลวิธีพิจารณาดวงชาตา ตามหลักวิชาโหราศาสตร์*, *ตำราโหราศาสตร์* ฉบับพระราชทาน และ *โหราศาสตร์เบื้องต้น และ การใช้ฤกษ์*
 
 ### ตัวเลือกที่ตำราต่างกัน
 
@@ -138,7 +182,7 @@ npx suriyayatra call natal_chart --input birth.json  # exit 0 สำเร็จ
 
 | กลุ่ม | ฟังก์ชัน | ค่าคงที่และ type |
 |---|---|---|
-| วันที่และ JDN | `toJdn`, `fromJdn`, `isValidYmd`, `assertYmd`, `thaiDay` (วันตามเวลาไทยของ `Date`), `toYmd`, `weekday` | `YMD`, `MAX_ABS_YEAR`, `MAX_ABS_JDN` |
+| วันที่และ JDN | `toJdn`, `fromJdn`, `isValidYmd`, `assertYmd`, `thaiDay` (วันตามเวลาไทยของ `Date`), `toYmd` | `YMD`, `MAX_ABS_YEAR`, `MAX_ABS_JDN` |
 | ศักราช | `eraYear`, `assertCsYear`, `thaloengSokSeconds` (เวลาเถลิงศก เป็นวินาทีหลังเที่ยงคืน), `csToBe`, `beToCs`, `csToCe` | `EraYear`, `KAMMACAPHON_PER_YEAR`, `KAMMACAPHON_PER_DAY`, `EPOCH_OFFSET`, `HORAKHUN_JDN` |
 | ปฏิทินจันทรคติ | `toThaiLunar`, `fromThaiLunar`, `yearType`, `ruleYearType` (ตามกฎล้วน ไม่รวมข้อยกเว้นทางการ), `yearStartJdn`, `monthsOf`, `monthLabel`, `yearAnimal` | `ThaiLunarDate`, `ThaiLunarDateInput`, `LunarPhase`, `LunarMonth`, `YearType`, `YEAR_LENGTH`, `OFFICIAL_YEAR_TYPES`, `MIN_CS`, `MAX_CS`, `YEAR_ANIMALS_TH` |
 | วันพระ วันสำคัญ | `holyDays`, `buddhistHolyDays` | `HolyDay`, `HolyDaysOptions`, `BuddhistHolyDays`, `HOLY_DAYS_BE_RANGE` |
@@ -152,6 +196,9 @@ npx suriyayatra call natal_chart --input birth.json  # exit 0 สำเร็จ
 | ดวงกำเนิด | `natalChart`, `house`, `nakshatra`, `navamsa`, `drekkana` | `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `HOUSE_TH`, `NAKSHATRA_TH`, `REUK_GROUPS`, `REUK_TH` |
 | ทักษา | `birthTaksa`, `taksa`, `taksaPlace` | `BirthTaksa`, `TaksaPlace`, `TAKSA_ORDER`, `TAKSA_PLACES` |
 | ฤกษ์ตามตำรา | `thaiDayRules`, `kalayok`, `csOfDay`, `isRiangmon`, `moonNakshatras` (ฤกษ์บน) | `ThaiDayRules`, `Ban`, `BanKey`, `KalaKey`, `GoodDithi`, `NakshatraSpan`, `KALA_TH`, `GOOD_DITHI`, `BAD_DITHI` |
+| มาตรฐานดาว | `dignities`, `dignityPlanet`, `signRuler` | `DignityKey`, `DIGNITIES`, `DIGNITY_KEYS`, `DIGNITY_TH`, `SIGN_RULERS` |
+| ความสัมพันธ์ | `aspect`, `signCount`, `chartAspects`, `planetPair`, `planetBody`, `houseLord`, `tanusesh` | `AspectKind`, `ChartAspect`, `ChartPointName`, `PairKind`, `ASPECT_TH`, `ASPECT_STRENGTH`, `SPECIAL_ASPECTS`, `PLANET_PAIRS`, `PAIR_TH`, `BENEFICS`, `MALEFICS` |
+| ดวงราศีจักร (SVG) | `rasiChartSvg`, `readRasiWatermark` | `RasiChartOptions`, `RasiChartColors`, `RASI_CHART_COLORS` |
 | วันเกิด | `birthWeekday`, `weekday` | `BirthWeekday`, `Weekday`, `DayPlanet` |
 | ช่วงที่ตรวจแล้ว | — | `VALIDATED_RANGES` |
 
@@ -166,7 +213,6 @@ npx suriyayatra call natal_chart --input birth.json  # exit 0 สำเร็จ
 | ข้างขึ้น/แรม ค่ำ เดือน ของวันพระและวันสำคัญ ปี 2567 และ 2569 (20 วัน) | ตรงทั้งหมด |
 | มาฆะ วิสาขะ อาสาฬหบูชา ตามปฏิทินทางการ 2567–2569 (7 วัน) | ตรงทั้งหมด |
 | ตารางวันสำคัญ พ.ศ. 2539–2566 จากปฏิทิน 100 ปี (84 วัน) | ตรง 81 วัน · ต่าง 1 วันเฉพาะ วิสาขบูชา 2540, 2543 และอาสาฬหบูชา 2548 ซึ่งปีข้างเคียงตรงหมด จึงน่าจะเป็นความคลาดของตาราง |
-
 | สมผุส 10 ดวง ณ 24:00 น. จากปฏิทินโหราศาสตร์ไทย สุริยยาตร์ (myhora.com) พ.ศ. 2300–2700 (299 วัน × 10 ดวง) | ตรงทุกค่าระดับลิปดา |
 | เวลาย้ายราศีของอาทิตย์ อังคาร พุธ ราหู และเวลาจันทร์ยกทั้งเดือน พ.ย. 2569 | ตรงทุกนาที |
 | ช่วงดาวพักร์ (พุธ ศุกร์ อังคาร พฤหัสบดี เสาร์ มฤตยู) 112 ช่วง พ.ศ. 2400–2650 | ตรงทั้งวันเริ่มและวันจบ |
@@ -175,6 +221,7 @@ npx suriyayatra call natal_chart --input birth.json  # exit 0 สำเร็จ
 | ดิถีสิทธิโชคและมหาสิทธิโชค มกราคม 2567 (PPTV) | ตรงทั้งหมด |
 | เวลาเปลี่ยนฤกษ์บนตามปฏิทินโหร (27 ก.ค., 7 ม.ค., 28 ม.ค. 2569) | ตรงทุกนาที |
 | เวลาอาทิตย์ขึ้น 77 จังหวัด ค.ศ. 1850–2200 (12,936 ค่า) เทียบ Astronomy Engine | ต่างไม่เกิน 0.07 นาที |
+| ดวงตัวอย่างในตำรา: 27 ส.ค. 2465 22:42 น. (ตำราโหราศาสตร์ ฉบับพระราชทาน) และ 2 เม.ย. 2504 16:30 น. (โหราศาสตร์เบื้องต้นและการใช้ฤกษ์) | ดาวทุกดวงอยู่ราศีเดียวกับในตำรา ดวงหลังตรงทั้งลัคนา องศาอาทิตย์ ฤกษ์จันทร์ และตนุเศษ |
 
 ตารางเดียวกันสำหรับปี 2567 เป็นต้นไปพิมพ์ไว้ตั้งแต่ 2550 และต่างจากปฏิทินทางการ 1 วัน เราจึงตรวจปีเหล่านั้นกับวันทางการแทน
 
@@ -197,7 +244,8 @@ Thai **suriyayatra** calculations in dependency-free TypeScript:
 - the ascendant (lagna) from rising times, with the real sunrise of the 77 Thai provinces or any coordinates, and a choice of the Sun at sunrise or at birth;
 - birth-chart readings (houses, nakshatra and quarter, the nine ฤกษ์ groups, navamsa, drekkana), ทักษา and the Thai astrological birth weekday;
 - the textbook day rules: กาลโยค, good and bad ดิถี, the strong bans, ดิถีเรียงหมอน and the Moon's ฤกษ์ through the day;
-- ten JSON tools for AI models and other languages (`suriyayatra/tools`: JSON Schema 2020-12 inputs and outputs, an envelope that never throws, fixed span limits) and a `suriyayatra` CLI.
+- the standing of each planet (มาตรฐานดาว), sign relationships, planet pairs, house lords and ตนุเศษ, and the Thai round chart as an SVG string;
+- eleven JSON tools for AI models and other languages (`suriyayatra/tools`: JSON Schema 2020-12 inputs and outputs, an envelope that never throws, fixed span limits) and a `suriyayatra` CLI.
 
 Times run on Bangkok local mean time (UTC+06:42), as the rules do; `fromThaiTime` and `fromDate` convert. Positions are integer arcminutes from 0° Aries of the system's own zodiac.
 

@@ -20,10 +20,11 @@ const SAMPLES: Record<string, unknown> = {
   taksa: { date: d(2026, 11, 25), time: { hour: 20, minute: 0 } },
   thai_day_rules: { date: d(2026, 7, 27) },
   sunrise: { date: d(2026, 11, 26), place: { lat: 13.75, lon: 100.5 } },
+  rasi_chart: { date: d(1961, 4, 2), time: { hour: 16, minute: 30 }, rulers: true, houses: true, tanusesh: true, retrograde: true, transitDate: d(2026, 11, 26), size: 400 },
 };
 
 describe('tool definitions', () => {
-  it('ten tools, each with a sample here, schemas that compile as JSON Schema 2020-12', () => {
+  it('eleven tools, each with a sample here, schemas that compile as JSON Schema 2020-12', () => {
     expect(getTools().map((t) => t.name).sort()).toEqual(Object.keys(SAMPLES).sort());
     for (const t of getTools()) {
       expect(() => ajv.compile(t.inputSchema), t.name).not.toThrow();
@@ -130,7 +131,7 @@ describe('command line', () => {
   const run = (argv: string[], input: string | Error = '') => runCli(argv, io(input));
   const out = async (argv: string[], input?: string) => JSON.parse((await run(argv, input)).stdout);
   it('lists tools and prints schemas', async () => {
-    expect(await out(['tools'])).toHaveLength(10);
+    expect(await out(['tools'])).toHaveLength(11);
     expect((await out(['schema', 'taksa'])).inputSchema.required).toEqual(['date']);
     expect((await run(['schema', 'nope'])).code).toBe(2);
   });

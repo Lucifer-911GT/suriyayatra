@@ -1,0 +1,188 @@
+# 5. อาทิตย์ขึ้น ลัคนา วันเกิด ดวงกำเนิด และทักษา
+
+## เส้นทางจากข้อมูลเกิดถึงดวงกำเนิด
+
+```
+วันเกิด + เวลาเกิด (เวลาไทย) ──fromThaiTime──▶ Moment
+จังหวัดเกิด (หรือ lat/lon) ──provinceSunrise / sunriseMinute──▶ เวลาอาทิตย์ขึ้น
+                                     │
+              natalChart({ at, sunrise, sun? }) ──▶ ลัคนา + ดาวสิบดวง (ภพ นักษัตร นวางศ์ ตรียางศ์)
+วันเกิด + เวลา ──birthTaksa──▶ ทักษา (ไม่ต้องใช้สมผุส)
+```
+
+ตัวอย่างเต็ม:
+
+```ts
+import { natalChart, fromThaiTime, provinceSunrise } from 'suriyayatra';
+
+const date = { year: 1961, month: 4, day: 2 };
+const chart = natalChart({
+  at: fromThaiTime(date, 16, 30),       // เกิด 16:30 น. เวลาไทย
+  sunrise: provinceSunrise(10, date),   // อาทิตย์ขึ้นจริงที่กรุงเทพฯ (รหัสจังหวัด 10)
+});
+
+chart.ascendant.signTh; // → 'กันย์'
+chart.bodies.sun; // ⊇ { signTh: 'มีน', degree: 19, house: 7, nakshatra: { th: 'เรวตี', quarter: 1, reuk: 'samano' } }
+```
+
+## เวลาอาทิตย์ขึ้น
+
+ลัคนาแบบอันโตนาทีนับจากเวลาอาทิตย์ขึ้น ใส่เวลาอาทิตย์ขึ้นจริงของสถานที่เกิดได้สองทาง:
+
+```ts
+import { provinceSunrise, sunriseMinute, provinceByCode, THAI_PROVINCES } from 'suriyayatra';
+
+const day = { year: 2026, month: 11, day: 24 };
+
+provinceSunrise(10, day); // → 363.7020406572241 — กรุงเทพฯ: 06:03:42 ปฏิทินโหร = 06:21:42 เวลาไทย
+provinceSunrise(50, day) > provinceSunrise(34, day); // → true — เชียงใหม่ขึ้นช้ากว่าอุบลฯ
+sunriseMinute(day, 13.7279, 100.5241); // → 363.7020406572241 — พิกัดเดียวกับกรุงเทพฯ
+sunriseMinute({ year: 2026, month: 12, day: 21 }, 80, 0); // → null — ขั้วโลกช่วงกลางคืนยาว ไม่มีอาทิตย์ขึ้น
+
+provinceByCode(34); // → { code: 34, th: 'อุบลราชธานี', en: 'Ubon Ratchathani', lat: 15.2287, lon: 104.8564 }
+THAI_PROVINCES.length; // → 77
+```
+
+- ค่าที่คืนเป็น**นาทีหลังเที่ยงคืนบนนาฬิกาปฏิทินโหร มีทศนิยม** ใส่เข้า `ascendant` / `natalChart` ได้ตรง ๆ
+- `sunriseMinute(date, lat, lon)`: ละติจูดเหนือและลองจิจูดตะวันออกเป็นบวก ใช้สมการของ NOAA (ตาม Meeus) วัดขอบบนของดวงอาทิตย์ที่ขอบฟ้าระดับน้ำทะเลพร้อมการหักเหมาตรฐาน ไม่คิดภูเขา ความสูง หรือสภาพอากาศ ต่างจาก Astronomy Engine ไม่เกิน 0.07 นาทีสำหรับ 77 จังหวัด ค.ศ. 1850–2200 คืน `null` เมื่อวันนั้นไม่มีอาทิตย์ขึ้น
+- `provinceSunrise(code, date)` ใช้พิกัดศาลากลางจังหวัด รหัสจังหวัดเป็นรหัสทางการ (กรุงเทพฯ = 10) รหัสที่ไม่รู้จัก throw `RangeError`
+- `THAI_PROVINCES` เรียงตามตัวอักษรไทย แต่ละรายการมี `code`, `th`, `en`, `lat`, `lon` ใช้ทำ dropdown เลือกจังหวัดได้
+
+## ลัคนา: `ascendant`
+
+```ts
+import { ascendant, fromThaiTime, position } from 'suriyayatra';
+
+const at = fromThaiTime({ year: 1984, month: 11, day: 15 }, 11, 30);
+ascendant({ at }); // → 17218 — ลิปดา (ค่าเริ่มต้น: อาทิตย์ขึ้น 06:00 น. ปฏิทินโหร)
+position(ascendant({ at })).signTh; // → 'มกร'
+ascendant({ at, sun: 'birth' }); // → 17246
+```
+
+| ตัวเลือก | ค่าเริ่มต้น | ความหมาย |
+|---|---|---|
+| `at` | (ต้องมี) | เวลาเกิดเป็น `Moment` |
+| `sunrise` | 360 (06:00 น. ปฏิทินโหร) | เวลาอาทิตย์ขึ้นบนนาฬิกาเดียวกัน มีทศนิยมได้ (0–1439.99) ค่าเริ่มต้นคือ**ลัคนาสามัญ** ที่ถือว่าอาทิตย์ขึ้น 06:00 ทุกวัน |
+| `sun` | `'sunrise'` | นับอันโตนาทีจากอาทิตย์ตัวไหน (ดูด้านล่าง) |
+| `table` | `RISING_SAMANYA` | ตารางอันโตนาที 12 ราศี หน่วยนาที ใส่ตารางของละติจูดอื่นได้ |
+
+**สองวิธีของตำรา (`sun`)**
+
+- `'sunrise'` (ค่าเริ่มต้น) — **อันโตนาทีสามัญ สมผุสอาทิตย์อุทัย** ใช้สมผุสอาทิตย์ ณ เวลาอาทิตย์ขึ้นของวันนั้น ลัคนาจะกระโดดราว 1° (การเดินของอาทิตย์ในหนึ่งวัน) ทุกครั้งที่อาทิตย์ขึ้น
+- `'birth'` — ใช้สมผุสอาทิตย์ ณ เวลาเกิด ลัคนาต่อเนื่องไม่กระโดด
+
+สองแบบเท่ากันตอนอาทิตย์ขึ้น และห่างกันได้เกือบ 1° ก่อนรุ่งเช้าถัดไป ใกล้รอยต่อราศีจึงอาจได้คนละราศี แอปควรเลือกแบบหนึ่งแล้วบอกผู้ใช้ให้ชัด
+
+**เกิดก่อนอาทิตย์ขึ้น** ลัคนายังนับจากอาทิตย์ขึ้นของวันก่อน (ฟังก์ชันจัดการให้เอง)
+
+### ตารางอันโตนาทีและเวลาเริ่มขึ้นของแต่ละราศี
+
+```ts
+import { RISING_SAMANYA, MAHANATI_MINUTES, risingSchedule, ascendantFromSun, endOfDay, provinceSunrise, clock, SIGN_TH } from 'suriyayatra';
+
+RISING_SAMANYA; // → [120,96,72,120,144,168,168,144,120,72,96,120] — นาทีต่อราศี เมษ … มีน (รวม 1440)
+MAHANATI_MINUTES; // → 24 — หนึ่งมหานาที (นาฬิกา)
+
+// เวลาที่แต่ละราศีเริ่มขึ้นในวันหนึ่ง (จักรราศีวิภาค) เริ่มจากราศีของอาทิตย์
+const day = { year: 1984, month: 11, day: 15 };
+const rs = risingSchedule(endOfDay(day), provinceSunrise(10, day));
+rs.slice(0, 3).map((r) => [SIGN_TH[r.sign], clock(r.start)]); // → [['ตุลย์','03:19'],['พิจิก','06:07'],['ธนู','08:31']]
+
+// ลัคนาจากสมผุสอาทิตย์และจำนวนนาทีหลังอาทิตย์ขึ้น (ไม่ปัดเศษ)
+ascendantFromSun(13479, 0); // → 13479 — ตอนอาทิตย์ขึ้น ลัคนาอยู่ที่อาทิตย์
+```
+
+`risingSchedule(at, sunrise?, table?)` ใช้วันของ `at` (ไม่ใช้นาที) ราศีของอาทิตย์เริ่มขึ้นก่อนอาทิตย์ขึ้น เวลาเป็นนาฬิกาปฏิทินโหร
+
+## วันเกิดทางโหราศาสตร์: `birthWeekday`
+
+วันทางโหราศาสตร์เริ่มที่ 06:00 น. เกิดก่อน 06:00 นับเป็นวันก่อน และพุธตั้งแต่ 18:00 ถึง 06:00 ของวันถัดไปเป็น**พุธกลางคืน** (ราหู ๘)
+
+```ts
+import { birthWeekday, weekday } from 'suriyayatra';
+
+birthWeekday({ year: 2026, month: 11, day: 18 }, 19, 0); // → { index: 7, dayTh: 'พุธกลางคืน', planet: 8, planetTh: 'ราหู', previousDay: false }
+birthWeekday({ year: 2026, month: 11, day: 19 }, 5, 0); // → { index: 7, dayTh: 'พุธกลางคืน', planet: 8, planetTh: 'ราหู', previousDay: true } — พฤหัส 05:00 ยังเป็นคืนวันพุธ
+birthWeekday({ year: 2026, month: 11, day: 24 }); // → { index: 2, dayTh: 'อังคาร', planet: 3, planetTh: 'อังคาร', previousDay: false } — ไม่ใส่เวลา ใช้วันตามปฏิทิน
+
+// เปลี่ยนเวลาเริ่มวันได้ (นาทีหลังเที่ยงคืน)
+birthWeekday({ year: 2026, month: 11, day: 24 }, 5, 30, 300).dayTh; // → 'อังคาร'
+
+weekday({ year: 2026, month: 11, day: 24 }); // → 2 — 0 = อาทิตย์ … 6 = เสาร์
+```
+
+- เวลาเป็น**เวลาประเทศไทย** (ไม่ใช่นาฬิกาปฏิทินโหร) รับ 00:00–23:59
+- `index`: 0 อาทิตย์ … 6 เสาร์, 7 พุธกลางคืน · `planet`: 1 อาทิตย์ … 7 เสาร์, 8 ราหู
+
+## ดวงกำเนิด: `natalChart`
+
+`natalChart({ at, sunrise?, sun?, table? })` รับตัวเลือกเดียวกับ `ascendant` คืน:
+
+```ts no-run
+interface NatalChart {
+  ascendant: ChartPoint;
+  bodies: Record<Body, ChartPoint>;
+}
+interface ChartPoint extends Position {   // longitude, sign, signTh, degree, minute
+  house: number;                          // ภพ 1–12 นับจากราศีลัคนา
+  nakshatra: { index: number; th: string; quarter: number; reuk: ReukGroup };
+  navamsa: { part: number; sign: number };  // นวางศ์
+  drekkana: { part: number; sign: number }; // ตรียางศ์
+}
+```
+
+```ts
+import { natalChart, fromThaiTime, HOUSE_TH } from 'suriyayatra';
+
+const chart = natalChart({ at: fromThaiTime({ year: 1961, month: 4, day: 2 }, 16, 30) });
+chart.ascendant; // → { longitude: 9162, sign: 5, signTh: 'กันย์', degree: 2, minute: 42, house: 1, nakshatra: { index: 12, th: 'อุตตรผลคุนี', quarter: 2, reuk: 'choro' }, navamsa: { part: 1, sign: 9 }, drekkana: { part: 1, sign: 5 } }
+chart.bodies.moon.house; // → 2
+HOUSE_TH[chart.bodies.moon.house - 1]; // → 'กดุมภะ'
+```
+
+### ส่วนประกอบที่ใช้แยกได้
+
+ทุกตัวรับลิปดา:
+
+```ts
+import { house, nakshatra, navamsa, drekkana, NAKSHATRA_TH, REUK_TH } from 'suriyayatra';
+
+house(13479, 0); // → 8 — ดาวที่พิจิก ลัคนาเมษ อยู่ภพ 8
+nakshatra(13479); // → { index: 17, th: 'อนุราธะ', quarter: 4, reuk: 'racha' }
+REUK_TH[nakshatra(13479).reuk]; // → 'ราชาฤกษ์'
+navamsa(13479); // → { part: 5, sign: 7 }
+drekkana(13479); // → { part: 2, sign: 11 }
+NAKSHATRA_TH.length; // → 27
+```
+
+| ฟังก์ชัน | กฎ |
+|---|---|
+| `house(l, asc)` | นับราศีเต็มจากราศีลัคนา (whole sign) ลัคนาเองเป็นภพ 1 ชื่อภพใน `HOUSE_TH`: ตนุ กดุมภะ สหัชชะ พันธุ ปุตตะ อริ ปัตนิ มรณะ ศุภะ กัมมะ ลาภะ วินาศ |
+| `nakshatra(l)` | 27 นักษัตร ช่องละ 13°20′ เริ่มที่ 0° เมษ บาท 1–4 ช่องละ 3°20′ ฤกษ์ 9 หมู่วนตามลำดับ (นักษัตรที่ n อยู่หมู่ (n−1) mod 9) |
+| `navamsa(l)` | แบ่งราศีเป็น 9 ส่วน ส่วนละ 3°20′ `sign` คือราศีที่ส่วนนั้นตกไป |
+| `drekkana(l)` | แบ่งราศีเป็น 3 ส่วน ส่วนละ 10° ไปราศีตัวเอง ราศีที่ 5 และราศีที่ 9 |
+
+`NAKSHATRA_TH` ใช้การสะกดที่พบบ่อยหนึ่งแบบต่อนักษัตร ตำราต่างเล่มสะกดต่างกัน ใช้ `index` ในตรรกะของโปรแกรม ใช้ชื่อเฉพาะตอนแสดง
+
+`REUK_GROUPS` เรียงตามลำดับหมู่: ทลิทโท มหัทธโน โจโร ภูมิปาโล เทศาตรี เทวี เพชฌฆาต ราชา สมโณ
+
+## ทักษา
+
+ทักษานับดาวแปดดวงตามลำดับ อาทิตย์ จันทร์ อังคาร พุธ เสาร์ พฤหัสบดี ราหู ศุกร์ (`TAKSA_ORDER` = ๑ ๒ ๓ ๔ ๗ ๕ ๘ ๖) เริ่มจากดาวประจำวันเกิดลงในแปดภูมิ บริวาร อายุ เดช ศรี มูละ อุตสาหะ มนตรี กาลกิณี (`TAKSA_PLACES`)
+
+```ts
+import { birthTaksa, taksa, taksaPlace } from 'suriyayatra';
+
+// เกิดวันพุธ 20:00 น. = พุธกลางคืน (ราหู)
+birthTaksa({ year: 2026, month: 11, day: 25 }, 20, 0); // → { planet: 8, dayTh: 'พุธกลางคืน', places: { บริวาร: 8, อายุ: 6, เดช: 1, ศรี: 2, มูละ: 3, อุตสาหะ: 4, มนตรี: 7, กาลกิณี: 5 } }
+
+// ไม่ใส่เวลา ใช้วันตามปฏิทิน
+birthTaksa({ year: 2026, month: 11, day: 25 }).dayTh; // → 'พุธ'
+
+taksa(1).ศรี; // → 4 — เกิดวันอาทิตย์ ศรีคือพุธ
+taksaPlace(1, 3); // → 'เดช' — เกิดวันอาทิตย์ อังคารอยู่ภูมิเดช
+```
+
+- ทักษาใช้แค่วันเกิด ไม่ต้องคำนวณสมผุส
+- เลขดาว: 1 อาทิตย์ 2 จันทร์ 3 อังคาร 4 พุธ 5 พฤหัสบดี 6 ศุกร์ 7 เสาร์ 8 ราหู
+- สีประจำภูมิ (เช่นสีกาลกิณีที่ควรเลี่ยง) ไม่อยู่ในแพ็กเกจ เพราะตำราให้ไว้ต่างกัน แอปควรมีตารางสีของตัวเองแล้วอ้างตำราที่ใช้

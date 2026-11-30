@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.1
+
+### Added
+
+- **มาตรฐานดาว**: `dignities(body, sign)` — เกษตร, ประ, อุจ, นิจ, มหาจักร, จุลจักร, ราชาโชค,
+  เทวีโชค, อุจจาวิลาส, อุจจาภิมุข — with `DIGNITIES`, `DIGNITY_KEYS`, `DIGNITY_TH`, `dignityPlanet`;
+  sign lords `SIGN_RULERS` (กุมภ์ ๗-๘) and `signRuler` (กุมภ์ counts as ๗).
+- **Relationships**: `aspect` and `signCount` (กุม, เล็ง, โยค, ตรีโกณ; `ASPECT_TH`, `ASPECT_STRENGTH`),
+  `chartAspects` (what each point casts to each other, one entry per direction, with the one-way
+  aspects of อังคาร, พฤหัสบดี and เสาร์ in `SPECIAL_ASPECTS`), `planetPair` and `PLANET_PAIRS`
+  (คู่มิตร, คู่ศัตรู, คู่ธาตุ, คู่สมพล; `PAIR_TH`), `BENEFICS`, `MALEFICS`, `planetBody`,
+  `houseLord`, `tanusesh`. Types `DignityKey`, `AspectKind`, `ChartAspect`, `ChartPointName`,
+  `PairKind`.
+- **`rasiChartSvg(chart, options)`**: the Thai round chart as SVG text, drawn as the textbooks draw
+  it; lords, house names, transits, พักร์ and ตนุเศษ marks, centre, its label, colours and size are
+  options (`RasiChartOptions`, `RasiChartColors`, `RASI_CHART_COLORS`). No stylesheet or scripts;
+  safe in `<img>` or inline. A two-layer watermark (faint tiled text and `<metadata>`, read back
+  with `readRasiWatermark`), on by default.
+- Tools: `rasi_chart`; `natal_chart` adds each body's `dignities` and `tanusesh` (new fields; the
+  fields it had are unchanged).
+- Tests on the example charts of two textbooks.
+
+Every 0.2.0 result is unchanged: `scripts/compare-published.mjs` compares this build with the
+published 0.2.0 over 205,598 calls (0 differences).
+
 ## 0.2.0
 
 ### Breaking
