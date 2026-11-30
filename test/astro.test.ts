@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BODIES, endOfDay, longitude, positions, signChanges, clock, fromThaiTime, fromDate, momentDate,
   totalKammacaphon, eraYear, toJdn, sunLongitude, ascendantFromSun, ascendant, risingSchedule,
-  RISING_SAMANYA, birthWeekday, weekday, yearAnimal, ingresses, type Body,
+  RISING_SAMANYA, birthWeekday, weekday, yearAnimal, ingresses, toThaiClock, type Body,
 } from '../src/index.js';
 import { EPHEMERIS, SIGN_CHANGES_NOV_2569, MOON_SIGN_CHANGES_NOV_2569 } from './ephemeris-data.js';
 
@@ -48,6 +48,23 @@ describe('clock', () => {
     // 00:10 Thai time is still the previous day on the UTC+06:42 clock
     expect(momentDate(fromThaiTime({ year: 2026, month: 11, day: 18 }, 0, 10))).toEqual({ year: 2026, month: 11, day: 17, minute: 1432 });
     expect(fromDate(new Date('2026-11-17T02:44:00Z'))).toEqual({ jdn: toJdn({ year: 2026, month: 11, day: 17 }), minute: 9 * 60 + 26 });
+  });
+
+  it('toThaiClock adds 18 minutes and crosses midnight', () => {
+    const jdn = toJdn({ year: 2026, month: 11, day: 17 });
+    expect(toThaiClock({ jdn, minute: 584 })).toEqual({ date: { year: 2026, month: 11, day: 17 }, time: '10:02', minute: 602 });
+    expect(toThaiClock({ jdn, minute: 1421 })).toEqual({ date: { year: 2026, month: 11, day: 17 }, time: '23:59', minute: 1439 });
+    expect(toThaiClock({ jdn, minute: 1422 })).toEqual({ date: { year: 2026, month: 11, day: 18 }, time: '00:00', minute: 0 });
+    expect(toThaiClock({ jdn, minute: 1440 })).toEqual({ date: { year: 2026, month: 11, day: 18 }, time: '00:18', minute: 18 });
+    expect(toThaiClock({ jdn, minute: 0 })).toEqual({ date: { year: 2026, month: 11, day: 17 }, time: '00:18', minute: 18 });
+    // the inverse of fromThaiTime for every minute of a Thai day
+    for (let t = 0; t < 1440; t++) {
+      const m = fromThaiTime({ year: 2026, month: 11, day: 18 }, Math.floor(t / 60), t % 60);
+      const back = toThaiClock(m);
+      expect([back.date, back.minute]).toEqual([{ year: 2026, month: 11, day: 18 }, t]);
+    }
+    expect(() => toThaiClock({ jdn, minute: 1441 })).toThrow(RangeError);
+    expect(() => toThaiClock({ jdn, minute: 1.5 })).toThrow(RangeError);
   });
 
   it('positions() takes a plain date as 24:00', () => {

@@ -69,6 +69,7 @@
 | `momentDate` | `(m) => YMD & { minute }` | Moment → วันที่และนาที | 0.1 |
 | `assertMoment` | `(m) => void` | throw ถ้า Moment ไม่ถูกต้อง | 0.1.3 |
 | `clock` | `(minute: number) => string` | `'HH:MM'` ของนาที 0–1440 | 0.1 |
+| `toThaiClock` | `(m) => { date, time, minute }` | Moment → เวลาประเทศไทย (บวก 18 นาที เลื่อนวันเมื่อข้ามเที่ยงคืน) `minute` 0–1439 | 0.2.1 |
 | `MINUTES_PER_DAY` | `1440` | | 0.1 |
 | `LMT_OFFSET_MINUTES` | `402` | UTC+06:42 | 0.1 |
 | `THAI_TIME_OFFSET_MINUTES` | `420` | UTC+07:00 | 0.1 |

@@ -70,6 +70,19 @@ export function momentDate(m: Moment): YMD & { minute: number } {
   return { ...fromJdn(m.jdn), minute: m.minute };
 }
 
+/**
+ * A moment on the almanac clock as Thai standard time (UTC+7): adds 18 minutes and moves to the
+ * next day when that crosses midnight. For display only; the library keeps computing on the
+ * almanac clock. `minute` is 0–1439 of the Thai day.
+ */
+export function toThaiClock(m: Moment): { date: YMD; time: string; minute: number } {
+  assertMoment(m);
+  const total = m.minute + (THAI_TIME_OFFSET_MINUTES - LMT_OFFSET_MINUTES);
+  const days = Math.floor(total / MINUTES_PER_DAY);
+  const minute = total - days * MINUTES_PER_DAY;
+  return { date: fromJdn(m.jdn + days), time: clock(minute), minute };
+}
+
 // ── counters ────────────────────────────────────────────────────────────────
 
 /**

@@ -18,6 +18,9 @@
   options (`RasiChartOptions`, `RasiChartColors`, `RASI_CHART_COLORS`). No stylesheet or scripts;
   safe in `<img>` or inline. A two-layer watermark (faint tiled text and `<metadata>`, read back
   with `readRasiWatermark`), on by default.
+- `toThaiClock(moment)`: a moment on the almanac clock as Thai standard time `{ date, time, minute }`
+  (adds 18 minutes, moves to the next day across midnight). Display only; every function still
+  computes on UTC+06:42. The tools now use it for their `thai` fields (same output).
 - Tools: `rasi_chart`; `natal_chart` adds each body's `dignities` and `tanusesh` (new fields; the
   fields it had are unchanged).
 - Tests on the example charts of two textbooks.

@@ -4,22 +4,17 @@
 
 ## แปลงเวลาปฏิทินโหรเป็นเวลาประเทศไทย
 
-ฟังก์ชันที่คืนเวลา (`signChanges`, `ingresses`, `moonNakshatras`, `risingSchedule`) ใช้นาฬิกาปฏิทินโหร ถ้าจะแสดงเป็นเวลาไทยต้องบวก 18 นาทีและดูการข้ามวัน:
+ฟังก์ชันที่คืนเวลา (`signChanges`, `ingresses`, `moonNakshatras`, `risingSchedule`) ใช้นาฬิกาปฏิทินโหร ถ้าจะแสดงเป็นเวลาไทยใช้ `toThaiClock` (ตั้งแต่ 0.2.1) ซึ่งบวก 18 นาทีและเลื่อนวันให้เมื่อข้ามเที่ยงคืน:
 
 ```ts
-import { THAI_TIME_OFFSET_MINUTES, LMT_OFFSET_MINUTES, MINUTES_PER_DAY, clock, fromJdn, type Moment } from 'suriyayatra';
+import { toThaiClock } from 'suriyayatra';
 
-const ALMANAC_TO_THAI = THAI_TIME_OFFSET_MINUTES - LMT_OFFSET_MINUTES; // 18
-
-function toThaiClock(m: Moment) {
-  const total = m.minute + ALMANAC_TO_THAI;
-  const days = Math.floor(total / MINUTES_PER_DAY);
-  return { date: fromJdn(m.jdn + days), time: clock(total - days * MINUTES_PER_DAY) };
-}
-
-toThaiClock({ jdn: 2461362, minute: 584 }); // → { date: { year: 2026, month: 11, day: 17 }, time: '10:02' } — อาทิตย์ย้ายเข้าพิจิก 09:44 น. ปฏิทินโหร
-toThaiClock({ jdn: 2461362, minute: 1430 }); // → { date: { year: 2026, month: 11, day: 18 }, time: '00:08' } — ข้ามเที่ยงคืน
+toThaiClock({ jdn: 2461362, minute: 584 }); // → { date: { year: 2026, month: 11, day: 17 }, time: '10:02', minute: 602 } — อาทิตย์ย้ายเข้าพิจิก 09:44 น. ปฏิทินโหร
+toThaiClock({ jdn: 2461362, minute: 1430 }); // → { date: { year: 2026, month: 11, day: 18 }, time: '00:08', minute: 8 } — ข้ามเที่ยงคืน
+toThaiClock({ jdn: 2461362, minute: 1440 }); // → { date: { year: 2026, month: 11, day: 18 }, time: '00:18', minute: 18 } — 24:00 น. ปฏิทินโหร
 ```
+
+ถ้าต้องการแสดงตามปฏิทินโหรที่พิมพ์ ใช้ `clock(m.minute)` ตรง ๆ แทน
 
 ## ปฏิทินรายเดือน
 

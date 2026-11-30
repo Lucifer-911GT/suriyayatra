@@ -6,14 +6,14 @@
  * both the almanac clock (UTC+06:42) where the library uses it and Thai standard time.
  */
 import {
-  BODIES, RETROGRADE_BODIES, MINUTES_PER_DAY, THAI_TIME_OFFSET_MINUTES, LMT_OFFSET_MINUTES, clock, endOfDay, fromThaiTime,
-  ingresses, isRetrograde, momentDate, positions, retrogrades, type Body, type Moment, type RetrogradeBody,
+  BODIES, RETROGRADE_BODIES, clock, endOfDay, fromThaiTime,
+  ingresses, isRetrograde, momentDate, positions, retrogrades, toThaiClock, type Body, type Moment, type RetrogradeBody,
 } from '../astro.js';
 import { rasiChartSvg } from '../chart-svg.js';
 import { DIGNITY_KEYS, dignities } from '../dignity.js';
 import { tanusesh } from '../relations.js';
 import { buddhistHolyDays, holyDays } from '../holidays.js';
-import { fromJdn, toJdn, type YMD } from '../julian.js';
+import { toJdn, type YMD } from '../julian.js';
 import { toThaiLunar, yearAnimal } from '../lunar.js';
 import type { AscendantSun } from '../lagna.js';
 import { natalChart } from '../natal.js';
@@ -36,13 +36,10 @@ export interface Tool {
 /** Longest spans the tools accept: fixed here, not settable by the caller. */
 export const TOOL_LIMITS = Object.freeze({ holyDays: 400, signChanges: 366, retrogrades: 3660 });
 
-const ALMANAC_TO_THAI = THAI_TIME_OFFSET_MINUTES - LMT_OFFSET_MINUTES; // 18 minutes
-
-/** A moment on the almanac clock as Thai standard time. */
+/** A moment on the almanac clock as Thai standard time, in the tools' output shape. */
 function thaiClock(m: Moment): { date: YMD; time: string } {
-  const total = m.minute + ALMANAC_TO_THAI;
-  const days = Math.floor(total / MINUTES_PER_DAY);
-  return { date: fromJdn(m.jdn + days), time: clock(total - days * MINUTES_PER_DAY) };
+  const { date, time } = toThaiClock(m);
+  return { date, time };
 }
 
 function spanDays(from: YMD, to: YMD, max: number): void {
@@ -239,7 +236,7 @@ export const TOOLS: readonly Tool[] = [
       const minute = sunriseFor(place as Place, { jdn: toJdn(d), minute: 0 });
       const p = place as Place;
       return {
-        thaiTime: clock(Math.round(minute) + ALMANAC_TO_THAI),
+        thaiTime: toThaiClock({ jdn: toJdn(d), minute: Math.round(minute) }).time,
         almanacMinute: Math.round(minute * 100) / 100,
         ...(p?.province !== undefined ? { province: provinceByCode(p.province).th } : {}),
       };
