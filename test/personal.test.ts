@@ -235,6 +235,15 @@ describe('ดาวจรให้ผล (transitHighlights)', () => {
     expect(h.causeHouses.map((x) => x.house)).toEqual([4, 7]);
   });
 
+  it('the canvas example: เกตุเข้ากันย์ 10 Dec 2026, อาทิตย์อยู่พิจิก (3) → 6–14 Dec, กุมศุกร์เดิม (เรือน 2, 9)', () => {
+    const h = list.find((x) => x.body === 'ketu' && x.trigger === 'ingress' && x.sign === 5)!;
+    expect(toThaiClock(h.at).date).toEqual({ year: 2026, month: 12, day: 10 });
+    expect(h.sunCount).toBe(3);
+    expect(h.window).toEqual({ from: { year: 2026, month: 12, day: 6 }, to: { year: 2026, month: 12, day: 14 } });
+    expect(h.hits.find((x) => x.point === 'venus')).toMatchObject({ aspect: 'kum', effectHouses: [{ house: 2 }, { house: 9 }] });
+    expect(h.causeHouses).toEqual([]);
+  });
+
   it('ราหู is co-lord of กุมภ์, so its cause is the house in กุมภ์', () => {
     const h = list.find((x) => x.body === 'rahu')!;
     expect(h.causeHouses).toEqual([{ house: 6, coLord: true }]);

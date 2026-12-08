@@ -284,14 +284,14 @@ import { fromThaiTime, natalChart, provinceSunrise, transitHighlights } from 'su
 const date = { year: 1997, month: 8, day: 26 };
 const chart = natalChart({ at: fromThaiTime(date, 8, 30), sunrise: provinceSunrise(10, date), sun: 'birth' });
 const feb = transitHighlights(chart, { year: 2027, month: 2, day: 1 }, { year: 2027, month: 2, day: 28 });
-feb.map((h) => [h.body, h.trigger, h.sign, h.sunCount]); // → [['jupiter', 'ingress', 3, 7], ['mars', 'sun', 4, 7]]
+feb.map((h) => [h.body, h.trigger, h.sign, h.sunCount]); // → [['jupiter', 'ingress', 3, 7], ['ketu', 'sun', 4, 7], ['mars', 'sun', 4, 7]]
 feb[0].window; // → { from: { year: 2027, month: 2, day: 5 }, to: { year: 2027, month: 2, day: 13 } }
 // พฤหัสบดีเข้ากรกฎ กุมพุธเดิม (เจ้าภพ 1 และ 10) เล็งพฤหัสบดีเดิม (เจ้าภพ 4 และ 7)
 feb[0].hits.map((x) => [x.point, x.aspect, x.effectHouses.map((e) => e.house)]); // → [['mercury', 'kum', [1, 10]], ['jupiter', 'leng', [4, 7]]]
 feb[0].causeHouses.map((e) => e.house); // → [4, 7]
 ```
 
-- ดาวจรค่าเริ่มต้นคือ `HIGHLIGHT_BODIES` (พฤหัสบดี เสาร์ ราหู อังคาร) ส่งรายการอื่นเป็นอาร์กิวเมนต์ที่สี่ได้
+- ดาวจรค่าเริ่มต้นคือ `HIGHLIGHT_BODIES` (พฤหัสบดี เสาร์ ราหู เกตุ อังคาร) ส่งรายการอื่นเป็นอาร์กิวเมนต์ที่สี่ได้ · เกตุไม่เป็นเจ้าเรือน `causeHouses` ของเกตุจึงว่าง อ่านได้แต่ภพผล
 - จุดเดิมที่นับคือลัคนาและดาวที่เป็นเจ้าเรือน (ไม่นับเกตุและมฤตยู) ลัคนาให้ผลที่ภพ 1
 - ราหูเป็นเจ้าเรือนร่วมของกุมภ์ จึงได้ภพที่ตกกุมภ์ด้วย `coLord: true`
 - `at` เป็นนาฬิกาปฏิทินโหร ใช้ `toThaiClock(at)` ดูเวลาไทย `window` นับจากวันที่ตามเวลาไทย

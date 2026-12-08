@@ -160,7 +160,7 @@
 | `SIGN_DIRECTIONS` / `DIRECTIONS` / `DIRECTION_TH` | | ทิศประจำราศี · ทิศทั้งแปด | 0.2.2 |
 | `housesRuledBy` | `(chart, body) => { house, coLord }[]` | ภพที่ดาวเป็นเจ้าเรือน (ราหู: กุมภ์ `coLord`) | 0.2.2 |
 | `transitHighlights` | `(chart, from, to, bodies?) => TransitHighlight[]` | วันที่ดาวจรกุม/เล็งดวงเดิมให้ผล (อาทิตย์ส่องแสง ±4 วัน) | 0.2.2 |
-| `HIGHLIGHT_BODIES` / `HIGHLIGHT_WINDOW_DAYS` | `['jupiter', 'saturn', 'rahu', 'mars']` / `4` | | 0.2.2 |
+| `HIGHLIGHT_BODIES` / `HIGHLIGHT_WINDOW_DAYS` | `['jupiter', 'saturn', 'rahu', 'ketu', 'mars']` / `4` | | 0.2.2 |
 | types | `BirthWeekday`, `Weekday`, `DayPlanet`, `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `BirthTaksa`, `TaksaPlace`, `TaksaTransitYear`, `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod`, `TaksaAge`, `MahaTaksaSpan`, `MahaTaksaNow`, `Direction`, `HouseDirection`, `TransitHit`, `TransitHighlight` | | 0.1 / 0.2.0 / 0.2.2 |
 
 ## ฤกษ์ตามตำรา

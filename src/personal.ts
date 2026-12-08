@@ -209,7 +209,7 @@ export interface TransitHighlight {
   causeHouses: { house: number; coLord: boolean }[];
 }
 
-export const HIGHLIGHT_BODIES: readonly Body[] = Object.freeze<Body[]>(['jupiter', 'saturn', 'rahu', 'mars']);
+export const HIGHLIGHT_BODIES: readonly Body[] = Object.freeze<Body[]>(['jupiter', 'saturn', 'rahu', 'ketu', 'mars']);
 export const HIGHLIGHT_WINDOW_DAYS = 4;
 
 /** Birth points a transit can touch: the ascendant and the bodies that rule a sign (not เกตุ or มฤตยู). */
