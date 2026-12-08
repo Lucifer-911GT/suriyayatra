@@ -120,7 +120,7 @@
 |---|---|---|---|
 | `ascendant` | `(input: AscendantInput) => number` | ลัคนาเป็นลิปดา | 0.1 (`sun` 0.2.0) |
 | `ascendantFromSun` | `(sunArcmin, minutesAfterSunrise, table?) => number` | ลัคนาจากสมผุสอาทิตย์ (ไม่ปัด) | 0.1 |
-| `risingSchedule` | `(at, sunrise = 360, table?, sun = 'sunrise') => RisingStart[]` | เวลาเริ่มขึ้นของแต่ละราศี | 0.1 (`sun` 0.3.0) |
+| `risingSchedule` | `(at, sunrise = 360, table?, sun = 'sunrise') => RisingStart[]` | เวลาเริ่มขึ้นของแต่ละราศี | 0.1 (`sun` 0.2.2) |
 | `RISING_SAMANYA` | `number[12]` | อันโตนาทีสามัญ (นาที) | 0.1 |
 | `MAHANATI_MINUTES` | `24` | | 0.1 |
 | `sunriseMinute` | `(date, lat, lon) => number \| null` | อาทิตย์ขึ้น นาทีปฏิทินโหร | 0.2.0 |
@@ -146,13 +146,13 @@
 | `taksa` | `(birthPlanet) => Record<TaksaPlace, DayPlanet>` | | 0.2.0 |
 | `taksaPlace` | `(birthPlanet, planet) => TaksaPlace` | | 0.2.0 |
 | `TAKSA_ORDER` / `TAKSA_PLACES` | | | 0.2.0 |
-| `taksaTransitYear` | `(birthPlanet, age) => TaksaTransitYear` | ทักษาจรประจำปีจากอายุย่าง (นับผ่านภูมิกลาง) | 0.3.0 |
-| `runningAge` | `(birth, on) => number` | อายุย่าง | 0.3.0 |
-| `TAKSA_TRANSIT_RING` | `[1, 9, 2, 3, 4, 7, 5, 8, 6]` | วงนับทักษาจร (9 = ภูมิกลาง) | 0.3.0 |
-| `solarReturn` | `(birth, year) => SolarReturn` | ดวงประจำปี: เวลาที่อาทิตย์กลับองศาเดิม และวันของดวง | 0.3.0 |
-| `anuTaksaYear` | `(birth, year) => AnuTaksaYear` | อนุทักษา 8 ช่วงตามองศาที่อาทิตย์เดิน | 0.3.0 |
-| `MAHA_TAKSA_YEARS` | `{1: 6, 2: 15, 3: 8, 4: 17, 5: 19, 6: 21, 7: 10, 8: 12}` | กำลังมหาทักษา (ปี) | 0.3.0 |
-| types | `BirthWeekday`, `Weekday`, `DayPlanet`, `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `BirthTaksa`, `TaksaPlace`, `TaksaTransitYear`, `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod` | | 0.1 / 0.2.0 / 0.3.0 |
+| `taksaTransitYear` | `(birthPlanet, age) => TaksaTransitYear` | ทักษาจรประจำปีจากอายุย่าง (นับผ่านภูมิกลาง) | 0.2.2 |
+| `runningAge` | `(birth, on) => number` | อายุย่าง | 0.2.2 |
+| `TAKSA_TRANSIT_RING` | `[1, 9, 2, 3, 4, 7, 5, 8, 6]` | วงนับทักษาจร (9 = ภูมิกลาง) | 0.2.2 |
+| `solarReturn` | `(birth, year) => SolarReturn` | ดวงประจำปี: เวลาที่อาทิตย์กลับองศาเดิม และวันของดวง | 0.2.2 |
+| `anuTaksaYear` | `(birth, year) => AnuTaksaYear` | อนุทักษา 8 ช่วงตามองศาที่อาทิตย์เดิน | 0.2.2 |
+| `MAHA_TAKSA_YEARS` | `{1: 6, 2: 15, 3: 8, 4: 17, 5: 19, 6: 21, 7: 10, 8: 12}` | กำลังมหาทักษา (ปี) | 0.2.2 |
+| types | `BirthWeekday`, `Weekday`, `DayPlanet`, `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `BirthTaksa`, `TaksaPlace`, `TaksaTransitYear`, `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod` | | 0.1 / 0.2.0 / 0.2.2 |
 
 ## ฤกษ์ตามตำรา
 
