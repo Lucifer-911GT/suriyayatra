@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  TAKSA_TRANSIT_RING, ascendant, endOfDay, provinceSunrise, risingSchedule, runningAge, taksaTransitYear,
+  MAHA_TAKSA_YEARS, TAKSA_TRANSIT_RING, anuTaksaYear, ascendant, endOfDay, fromThaiTime, provinceSunrise, risingSchedule,
+  runningAge, solarReturn, sunLongitude, taksaTransitYear, toThaiClock,
 } from '../src/index.js';
+import { mod } from '../src/math.js';
 
 describe('ทักษาจร (taksaTransitYear)', () => {
   it('counts round nine places with the centre after อาทิตย์', () => {
@@ -89,5 +91,60 @@ describe("risingSchedule with sun: 'birth'", () => {
     const d = endOfDay({ year: 2026, month: 11, day: 21 });
     expect(risingSchedule(d, 362)).toEqual(risingSchedule(d, 362, undefined, 'sunrise'));
     expect(() => risingSchedule(d, 362, undefined, 'noon' as never)).toThrow(RangeError);
+  });
+});
+
+describe('ดวงประจำปี (solarReturn)', () => {
+  const birth = fromThaiTime({ year: 1997, month: 8, day: 26 }, 8, 30);
+
+  it('finds the first minute the Sun is back at its birth longitude', () => {
+    const sr = solarReturn(birth, 2026);
+    expect(sr.thai).toEqual({ date: { year: 2026, month: 8, day: 26 }, time: '20:15', minute: 1215 });
+    expect(sr.sunLongitude).toBe(sunLongitude(birth));
+    const before = { jdn: sr.at.minute === 0 ? sr.at.jdn - 1 : sr.at.jdn, minute: sr.at.minute === 0 ? 1439 : sr.at.minute - 1 };
+    expect(mod(sunLongitude(sr.at) - sr.sunLongitude, 21600)).toBeLessThan(1);
+    expect(mod(sunLongitude(before) - sr.sunLongitude, 21600)).toBeGreaterThan(21000);
+  });
+
+  it('names the day as birthWeekday does: after 18:00 on a Wednesday is ราหู', () => {
+    expect(solarReturn(birth, 2026).day).toMatchObject({ dayTh: 'พุธกลางคืน', planet: 8 });
+    expect(solarReturn(fromThaiTime({ year: 1984, month: 11, day: 15 }, 11, 30), 2026).day.dayTh).toBe('จันทร์');
+  });
+
+  it('refuses a year that is not whole', () => {
+    expect(() => solarReturn(birth, 2026.5)).toThrow(RangeError);
+  });
+});
+
+describe('อนุทักษา (anuTaksaYear)', () => {
+  const birth = fromThaiTime({ year: 1997, month: 8, day: 26 }, 8, 30);
+  const y = anuTaksaYear(birth, 2026);
+
+  it('eight periods in the ทักษา order from the year chart’s planet, 360° in all', () => {
+    expect(y.periods.map((p) => p.planet)).toEqual([8, 6, 1, 2, 3, 4, 7, 5]);
+    expect(y.periods.reduce((a, p) => a + p.degrees, 0)).toBeCloseTo(360, 9);
+    expect(y.periods[0].start).toEqual(y.from.at);
+    expect(y.periods[7].end).toEqual(y.to.at);
+    y.periods.slice(1).forEach((p, i) => expect(p.start).toEqual(y.periods[i].end));
+  });
+
+  it('each period ends when the Sun has moved its share since the year chart', () => {
+    let moved = 0;
+    for (const p of y.periods.slice(0, 7)) {
+      moved += p.degrees * 60;
+      const at = (m: { jdn: number; minute: number }) => mod(sunLongitude(m) - y.from.sunLongitude, 21600);
+      const prev = p.end.minute === 0 ? { jdn: p.end.jdn - 1, minute: 1439 } : { jdn: p.end.jdn, minute: p.end.minute - 1 };
+      expect(at(p.end)).toBeGreaterThanOrEqual(moved);
+      expect(at(prev)).toBeLessThan(moved);
+    }
+  });
+
+  it('the design example (Thai time)', () => {
+    const t = (m: { jdn: number; minute: number }) => { const c = toThaiClock(m); return `${c.date.month}/${c.date.day} ${c.time}`; };
+    expect(y.periods.map((p) => t(p.end))).toEqual(['10/6 23:30', '12/15 12:33', '1/4 02:08', '2/22 03:08', '3/20 16:05', '5/17 15:15', '6/21 13:34', '8/27 02:28']);
+  });
+
+  it('strengths add up to 108', () => {
+    expect(Object.values(MAHA_TAKSA_YEARS).reduce((a, b) => a + b, 0)).toBe(108);
   });
 });

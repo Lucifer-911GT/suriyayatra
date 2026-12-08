@@ -11,6 +11,11 @@
   remainder counted from the birth planet round `TAKSA_TRANSIT_RING` (the eight planets with the
   centre after อาทิตย์); 0 counts as 9, the centre gives พฤหัสบดี. Matches myhora's
   "นับอายุจรตากลาง". `runningAge(birth, on)` for อายุย่าง. Type `TaksaTransitYear`.
+- **ดวงประจำปี**: `solarReturn(birth, year)` — the first whole minute the Sun is back at its birth
+  longitude, in almanac and Thai time, with the day named as `birthWeekday` does (โคลวิถี 95–98).
+- **อนุทักษา**: `anuTaksaYear(birth, year)` — eight periods in the ทักษา order from the year chart's
+  planet, each lasting 360° × มหาทักษา strength ÷ 108 of the Sun's motion, ending at the next year
+  chart (โคลวิถี 98). `MAHA_TAKSA_YEARS`. Types `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod`.
 
 ## 0.2.1
 
