@@ -152,7 +152,16 @@
 | `solarReturn` | `(birth, year) => SolarReturn` | ดวงประจำปี: เวลาที่อาทิตย์กลับองศาเดิม และวันของดวง | 0.2.2 |
 | `anuTaksaYear` | `(birth, year) => AnuTaksaYear` | อนุทักษา 8 ช่วงตามองศาที่อาทิตย์เดิน | 0.2.2 |
 | `MAHA_TAKSA_YEARS` | `{1: 6, 2: 15, 3: 8, 4: 17, 5: 19, 6: 21, 7: 10, 8: 12}` | กำลังมหาทักษา (ปี) | 0.2.2 |
-| types | `BirthWeekday`, `Weekday`, `DayPlanet`, `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `BirthTaksa`, `TaksaPlace`, `TaksaTransitYear`, `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod` | | 0.1 / 0.2.0 / 0.2.2 |
+| `mahaTaksa` | `(birthPlanet, birthDate, on) => MahaTaksaNow` | ดาวเสวยและดาวแทรก ณ วันหนึ่ง | 0.2.2 |
+| `mahaTaksaRound` | `(birthPlanet) => { lord, sub, start, end }[64]` | 64 ช่วงของรอบ 108 ปี (วันนับจากเกิด) | 0.2.2 |
+| `taksaAge` | `(days) => TaksaAge` | วัน → ปี เดือน วัน (ปีละ 360 วัน) | 0.2.2 |
+| `MAHA_TAKSA_YEAR_DAYS` | `360` | | 0.2.2 |
+| `houseDirections` | `(chart) => HouseDirection[12]` | ทิศของแต่ละภพ: ทิศของราศีที่เจ้าเรือนสถิต | 0.2.2 |
+| `SIGN_DIRECTIONS` / `DIRECTIONS` / `DIRECTION_TH` | | ทิศประจำราศี · ทิศทั้งแปด | 0.2.2 |
+| `housesRuledBy` | `(chart, body) => { house, coLord }[]` | ภพที่ดาวเป็นเจ้าเรือน (ราหู: กุมภ์ `coLord`) | 0.2.2 |
+| `transitHighlights` | `(chart, from, to, bodies?) => TransitHighlight[]` | วันที่ดาวจรกุม/เล็งดวงเดิมให้ผล (อาทิตย์ส่องแสง ±4 วัน) | 0.2.2 |
+| `HIGHLIGHT_BODIES` / `HIGHLIGHT_WINDOW_DAYS` | `['jupiter', 'saturn', 'rahu', 'mars']` / `4` | | 0.2.2 |
+| types | `BirthWeekday`, `Weekday`, `DayPlanet`, `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `BirthTaksa`, `TaksaPlace`, `TaksaTransitYear`, `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod`, `TaksaAge`, `MahaTaksaSpan`, `MahaTaksaNow`, `Direction`, `HouseDirection`, `TransitHit`, `TransitHighlight` | | 0.1 / 0.2.0 / 0.2.2 |
 
 ## ฤกษ์ตามตำรา
 

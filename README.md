@@ -5,7 +5,7 @@
 - **ปฏิทินจันทรคติไทย** — หรคุณ กัมมัชพล อวมาน เถลิงศก ปีอธิกมาส/อธิกวาร ข้างขึ้น/แรม ค่ำ เดือน วันพระ วันสำคัญทางพุทธศาสนา ปีนักษัตร
 - **สมผุสดาว** — อาทิตย์ จันทร์ อังคาร พุธ พฤหัสบดี ศุกร์ เสาร์ ราหู เกตุ มฤตยู และเวลาย้ายราศี
 - **ลัคนา** ด้วยอันโตนาที จากเวลาอาทิตย์ขึ้นจริงของ 77 จังหวัดหรือพิกัดใดก็ได้ และ**วันเกิดทางโหราศาสตร์** (ก่อน 06:00 นับเป็นวันก่อน, พุธกลางคืน)
-- **ดวงกำเนิด** — ภพ นักษัตรและบาท ฤกษ์ 9 หมู่ นวางศ์ ตรียางศ์ ของลัคนาและดาวทั้ง 10 ดวง และ**ทักษา**
+- **ดวงกำเนิด** — ภพ นักษัตรและบาท ฤกษ์ 9 หมู่ นวางศ์ ตรียางศ์ ของลัคนาและดาวทั้ง 10 ดวง **ทักษา** ทักษาจร ดวงประจำปี อนุทักษา มหาทักษา ทิศของภพ และวันที่ดาวจรให้ผล
 - **มาตรฐานดาวและความสัมพันธ์** — เกษตร ประ อุจ นิจ มหาจักร จุลจักร ราชาโชค เทวีโชค อุจจาวิลาส อุจจาภิมุข เจ้าเรือน กุม เล็ง โยค ตรีโกณ คู่ดาว และตนุเศษ
 - **ดวงราศีจักร** เป็นภาพ SVG ตามแบบในตำรา เลือกแสดงเจ้าเรือน ชื่อภพ ดวงจร พักร์ และตนุเศษได้
 - **เครื่องมือสำหรับ AI** — JSON Schema ของ 11 เครื่องมือ (`suriyayatra/tools`) และ CLI สำหรับ agent หรือภาษาอื่น
@@ -194,7 +194,9 @@ echo '{"date":{"year":1961,"month":4,"day":2},"time":{"hour":16,"minute":30},"pl
 | ลัคนา | `ascendant` (ตัวเลือก `sun`), `ascendantFromSun`, `risingSchedule` (เวลาที่แต่ละราศีเริ่มขึ้นในวันนั้น) | `AscendantInput`, `AscendantSun`, `RisingStart`, `RISING_SAMANYA`, `MAHANATI_MINUTES` |
 | อาทิตย์ขึ้นและจังหวัด | `sunriseMinute`, `provinceSunrise`, `provinceByCode` | `THAI_PROVINCES`, `ThaiProvince` |
 | ดวงกำเนิด | `natalChart`, `house`, `nakshatra`, `navamsa`, `drekkana` | `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `HOUSE_TH`, `NAKSHATRA_TH`, `REUK_GROUPS`, `REUK_TH` |
-| ทักษา | `birthTaksa`, `taksa`, `taksaPlace` | `BirthTaksa`, `TaksaPlace`, `TAKSA_ORDER`, `TAKSA_PLACES` |
+| ทักษา | `birthTaksa`, `taksa`, `taksaPlace`, `taksaTransitYear`, `runningAge` | `BirthTaksa`, `TaksaPlace`, `TaksaTransitYear`, `TAKSA_ORDER`, `TAKSA_PLACES`, `TAKSA_TRANSIT_RING` |
+| ดวงประจำปี อนุทักษา มหาทักษา | `solarReturn`, `anuTaksaYear`, `mahaTaksa`, `mahaTaksaRound`, `taksaAge` | `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod`, `MahaTaksaNow`, `MahaTaksaSpan`, `TaksaAge`, `MAHA_TAKSA_YEARS`, `MAHA_TAKSA_YEAR_DAYS` |
+| ทิศของภพและดาวจรให้ผล | `houseDirections`, `housesRuledBy`, `transitHighlights` | `Direction`, `HouseDirection`, `TransitHit`, `TransitHighlight`, `DIRECTIONS`, `DIRECTION_TH`, `SIGN_DIRECTIONS`, `HIGHLIGHT_BODIES`, `HIGHLIGHT_WINDOW_DAYS` |
 | ฤกษ์ตามตำรา | `thaiDayRules`, `kalayok`, `csOfDay`, `isRiangmon`, `moonNakshatras` (ฤกษ์บน) | `ThaiDayRules`, `Ban`, `BanKey`, `KalaKey`, `GoodDithi`, `NakshatraSpan`, `KALA_TH`, `GOOD_DITHI`, `BAD_DITHI` |
 | มาตรฐานดาว | `dignities`, `dignityPlanet`, `signRuler` | `DignityKey`, `DIGNITIES`, `DIGNITY_KEYS`, `DIGNITY_TH`, `SIGN_RULERS` |
 | ความสัมพันธ์ | `aspect`, `signCount`, `chartAspects`, `planetPair`, `planetBody`, `houseLord`, `tanusesh` | `AspectKind`, `ChartAspect`, `ChartPointName`, `PairKind`, `ASPECT_TH`, `ASPECT_STRENGTH`, `SPECIAL_ASPECTS`, `PLANET_PAIRS`, `PAIR_TH`, `BENEFICS`, `MALEFICS` |
@@ -243,6 +245,7 @@ Thai **suriyayatra** calculations in dependency-free TypeScript:
 - positions of the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu and Uranus by the suriyayatra and manat rules, with sign-change times and retrograde periods;
 - the ascendant (lagna) from rising times, with the real sunrise of the 77 Thai provinces or any coordinates, and a choice of the Sun at sunrise or at birth;
 - birth-chart readings (houses, nakshatra and quarter, the nine ฤกษ์ groups, navamsa, drekkana), ทักษา and the Thai astrological birth weekday;
+- personal timing from the birth chart: the yearly ทักษาจร, the solar return (ดวงประจำปี) and its eight อนุทักษา periods, มหาทักษา ruling and sub periods, the direction of each house, and the days a transit body touching the birth chart takes effect;
 - the textbook day rules: กาลโยค, good and bad ดิถี, the strong bans, ดิถีเรียงหมอน and the Moon's ฤกษ์ through the day;
 - the standing of each planet (มาตรฐานดาว), sign relationships, planet pairs, house lords and ตนุเศษ, and the Thai round chart as an SVG string;
 - eleven JSON tools for AI models and other languages (`suriyayatra/tools`: JSON Schema 2020-12 inputs and outputs, an envelope that never throws, fixed span limits) and a `suriyayatra` CLI.

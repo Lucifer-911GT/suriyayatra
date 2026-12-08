@@ -66,7 +66,8 @@ export interface ChartAspect {
 const ASPECT_POINTS: readonly ChartPointName[] = ['ascendant', ...BODIES.filter((b) => b !== 'ketu' && b !== 'uranus')];
 
 /** The sign of the ascendant and of every body, checked: a chart missing any of them is refused. */
-function chartSigns(chart: NatalChart): (p: ChartPointName) => number {
+/** @internal The sign of each chart point, or a RangeError for anything that is not a natalChart() result. */
+export function chartSigns(chart: NatalChart): (p: ChartPointName) => number {
   const signs = new Map<ChartPointName, number>();
   try {
     if (typeof chart !== 'object' || chart === null || typeof chart.bodies !== 'object' || chart.bodies === null) throw new RangeError('');

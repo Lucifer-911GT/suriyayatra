@@ -16,6 +16,16 @@
 - **อนุทักษา**: `anuTaksaYear(birth, year)` — eight periods in the ทักษา order from the year chart's
   planet, each lasting 360° × มหาทักษา strength ÷ 108 of the Sun's motion, ending at the next year
   chart (โคลวิถี 98). `MAHA_TAKSA_YEARS`. Types `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod`.
+- **มหาทักษา**: `mahaTaksa(birthPlanet, birthDate, on)` — the ruling (เสวย) and sub (แทรก) planets on
+  a date; `mahaTaksaRound` lists the 64 spans of the 108 years, each sub-period ruler × sub ÷ 108
+  years of 360 days, as the printed tables (โคลวิถี 88–92). `taksaAge`, `MAHA_TAKSA_YEAR_DAYS`.
+- **ทิศของแต่ละภพ**: `houseDirections(chart)` — the direction of the sign each house's lord is in;
+  `SIGN_DIRECTIONS`, `DIRECTIONS`, `DIRECTION_TH` (โคลวิถี 11–12).
+- **ดาวจรให้ผล**: `transitHighlights(chart, from, to, bodies?)` — a transit body with (กุม) or
+  opposite (เล็ง) a birth point, while the Sun is 1, 3, 5, 7, 9 or 11 from it, set off at the body's
+  ingress or the Sun's, with a four-day window either side; cause and effect houses
+  (โคลวิถี 68–74). `housesRuledBy` gives ราหู the house in กุมภ์ as co-lord. `HIGHLIGHT_BODIES`,
+  `HIGHLIGHT_WINDOW_DAYS`.
 
 ## 0.2.1
 
