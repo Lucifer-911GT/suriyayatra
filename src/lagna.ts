@@ -106,6 +106,9 @@ export interface RisingStart {
  * sunrise; with `'birth'` the Sun moves on through the day, so each `start` is the first whole
  * minute at which `ascendant({ at, sunrise, sun: 'birth' })` is in that sign. That needs the
  * table to add up to one day (1440 minutes), as rising times do; any other table is refused.
+ *
+ * `start` is a minute of the day, 0–1439, with no day attached. The twelve signs run once round
+ * from the Sun's sign, so the last ones may start after midnight: those times are on the next day.
  */
 export function risingSchedule(at: Moment, sunrise = 360, table: readonly number[] = RISING_SAMANYA, sun: AscendantSun = 'sunrise'): RisingStart[] {
   assertMoment(at);

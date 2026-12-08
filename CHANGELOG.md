@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Docs
+
+- `risingSchedule`: say that `sun: 'birth'` needs a table adding up to 1440 minutes, and that
+  `start` is a minute of the day only, so the last signs, starting after midnight, are on the next
+  day.
+
 ## 0.2.2 (2026-12-08)
 
 ### Added
