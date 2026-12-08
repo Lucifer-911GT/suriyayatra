@@ -120,7 +120,7 @@
 |---|---|---|---|
 | `ascendant` | `(input: AscendantInput) => number` | ลัคนาเป็นลิปดา | 0.1 (`sun` 0.2.0) |
 | `ascendantFromSun` | `(sunArcmin, minutesAfterSunrise, table?) => number` | ลัคนาจากสมผุสอาทิตย์ (ไม่ปัด) | 0.1 |
-| `risingSchedule` | `(at, sunrise = 360, table?) => RisingStart[]` | เวลาเริ่มขึ้นของแต่ละราศี | 0.1 |
+| `risingSchedule` | `(at, sunrise = 360, table?, sun = 'sunrise') => RisingStart[]` | เวลาเริ่มขึ้นของแต่ละราศี | 0.1 (`sun` 0.3.0) |
 | `RISING_SAMANYA` | `number[12]` | อันโตนาทีสามัญ (นาที) | 0.1 |
 | `MAHANATI_MINUTES` | `24` | | 0.1 |
 | `sunriseMinute` | `(date, lat, lon) => number \| null` | อาทิตย์ขึ้น นาทีปฏิทินโหร | 0.2.0 |
@@ -146,7 +146,10 @@
 | `taksa` | `(birthPlanet) => Record<TaksaPlace, DayPlanet>` | | 0.2.0 |
 | `taksaPlace` | `(birthPlanet, planet) => TaksaPlace` | | 0.2.0 |
 | `TAKSA_ORDER` / `TAKSA_PLACES` | | | 0.2.0 |
-| types | `BirthWeekday`, `Weekday`, `DayPlanet`, `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `BirthTaksa`, `TaksaPlace` | | 0.1 / 0.2.0 |
+| `taksaTransitYear` | `(birthPlanet, age) => TaksaTransitYear` | ทักษาจรประจำปีจากอายุย่าง (นับผ่านภูมิกลาง) | 0.3.0 |
+| `runningAge` | `(birth, on) => number` | อายุย่าง | 0.3.0 |
+| `TAKSA_TRANSIT_RING` | `[1, 9, 2, 3, 4, 7, 5, 8, 6]` | วงนับทักษาจร (9 = ภูมิกลาง) | 0.3.0 |
+| types | `BirthWeekday`, `Weekday`, `DayPlanet`, `NatalChart`, `NatalChartInput`, `ChartPoint`, `DivisionalSign`, `Nakshatra`, `ReukGroup`, `BirthTaksa`, `TaksaPlace`, `TaksaTransitYear` | | 0.1 / 0.2.0 / 0.3.0 |
 
 ## ฤกษ์ตามตำรา
 

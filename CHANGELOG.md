@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (0.3.0)
+
+### Added
+
+- `risingSchedule(at, sunrise, table, sun)`: a fourth argument `sun: 'sunrise' | 'birth'`, the same
+  choice as `ascendant`. With `'birth'` the Sun moves through the day and each start is the first
+  whole minute the ascendant is in that sign. Default `'sunrise'`; results without it are unchanged.
+- **ทักษาจรประจำปี**: `taksaTransitYear(birthPlanet, age)` — the running age divided by 9, the
+  remainder counted from the birth planet round `TAKSA_TRANSIT_RING` (the eight planets with the
+  centre after อาทิตย์); 0 counts as 9, the centre gives พฤหัสบดี. Matches myhora's
+  "นับอายุจรตากลาง". `runningAge(birth, on)` for อายุย่าง. Type `TaksaTransitYear`.
+
 ## 0.2.1
 
 ### Added
