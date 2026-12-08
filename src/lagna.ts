@@ -91,22 +91,35 @@ export function ascendant(input: AscendantInput): number {
   return Math.floor(ascendantFromSun(sunArcmin, elapsed, table));
 }
 
-/**
- * When each sign starts rising on a day (จักรราศีวิภาค), as minutes of the day on the same
- * clock, starting with the Sun's sign. `start` is the moment the sign began, which for the
- * Sun's sign is before sunrise.
- */
 /** When a sign starts rising: minute of the day on the UTC+06:42 clock. */
 export interface RisingStart {
   sign: number;
   start: number;
 }
 
-export function risingSchedule(at: Moment, sunrise = 360, table: readonly number[] = RISING_SAMANYA): RisingStart[] {
+/**
+ * When each sign starts rising on a day (จักรราศีวิภาค), as minutes of the day on the same
+ * clock, starting with the Sun's sign. `start` is the moment the sign began, which for the
+ * Sun's sign is before sunrise. Only the day of `at` is used, not its minute.
+ *
+ * `sun` matches {@link ascendant}: with `'sunrise'` (default) the times come from the Sun at
+ * sunrise; with `'birth'` the Sun moves on through the day, so each `start` is the first whole
+ * minute at which `ascendant({ at, sunrise, sun: 'birth' })` is in that sign. That needs the
+ * table to add up to one day (1440 minutes), as rising times do; any other table is refused.
+ */
+export function risingSchedule(at: Moment, sunrise = 360, table: readonly number[] = RISING_SAMANYA, sun: AscendantSun = 'sunrise'): RisingStart[] {
   assertMoment(at);
   checkSunrise(sunrise);
   checkTable(table);
-  const sun = sunLongitude({ jdn: at.jdn, minute: Math.round(sunrise) });
+  if (sun !== 'sunrise' && sun !== 'birth') throw new RangeError("sun must be 'sunrise' or 'birth'");
+  if (sun === 'birth' && Math.abs(table.reduce((a, b) => a + b, 0) - MINUTES_PER_DAY) > 1e-6) {
+    throw new RangeError("sun 'birth' needs a rising-time table that adds up to 1440 minutes");
+  }
+  return sun === 'birth' ? risingFromMovingSun(at.jdn, sunrise, table) : risingFromSunriseSun(at.jdn, sunrise, table);
+}
+
+function risingFromSunriseSun(jdn: number, sunrise: number, table: readonly number[]): RisingStart[] {
+  const sun = sunLongitude({ jdn, minute: Math.round(sunrise) });
   const s0 = Math.floor(sun / 1800);
   let t = sunrise - ((sun - s0 * 1800) / 1800) * table[s0];
   const out: RisingStart[] = [];
@@ -114,6 +127,26 @@ export function risingSchedule(at: Moment, sunrise = 360, table: readonly number
     const sign = (s0 + i) % 12;
     out.push({ sign, start: mod(Math.round(t), MINUTES_PER_DAY) });
     t += table[sign];
+  }
+  return out;
+}
+
+/** Step whole minutes through the day, the Sun taken at each minute, as `ascendant` does. */
+function risingFromMovingSun(jdn: number, sunrise: number, table: readonly number[]): RisingStart[] {
+  const signAt = (m: number) => {
+    const day = Math.floor(m / MINUTES_PER_DAY);
+    const sunArcmin = sunLongitude({ jdn: jdn + day, minute: m - day * MINUTES_PER_DAY });
+    return Math.floor(ascendantFromSun(sunArcmin, m - sunrise, table) / 1800);
+  };
+  const s0 = Math.floor(sunLongitude({ jdn, minute: Math.round(sunrise) }) / 1800);
+  // The Sun's sign rises less than one sign's rising time before sunrise.
+  let m = Math.floor(sunrise) - Math.max(...table) - 2;
+  while (signAt(m) === s0) m -= 1;
+  const out: RisingStart[] = [];
+  for (let i = 0; i < 12; i++) {
+    const sign = (s0 + i) % 12;
+    while (signAt(m) !== sign) m += 1;
+    out.push({ sign, start: mod(m, MINUTES_PER_DAY) });
   }
   return out;
 }

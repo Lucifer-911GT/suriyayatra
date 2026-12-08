@@ -11,6 +11,8 @@ export * from './ranges.js';
 export * from './sunrise.js';
 export * from './provinces.js';
 export * from './taksa.js';
+export * from './annual.js';
+export * from './personal.js';
 export * from './natal.js';
 export * from './textbook.js';
 export * from './dignity.js';

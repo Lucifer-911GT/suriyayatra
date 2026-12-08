@@ -7,9 +7,14 @@
  * (๑ ๒ ๓ ๔ ๗ ๕ ๘ ๖). Starting from the planet of the birth day they take the places บริวาร อายุ
  * เดช ศรี มูละ อุตสาหะ มนตรี กาลกิณี. The birth planet comes from {@link birthWeekday}, so a
  * birth before 06:00 counts as the day before and Wednesday night is ราหู (๘).
+ *
+ * ทักษาจร (ภูมิจร) for a year of life moves the บริวาร: the running age (อายุย่าง) divided by 9,
+ * the remainder counted from the birth planet round a ring of nine — the eight planets with the
+ * centre (ภูมิกลาง) between อาทิตย์ and จันทร์. A remainder of 0 counts as 9, and landing on the
+ * centre gives พฤหัสบดี. (ตำราพื้นฐาน หน้า 28–29; โคลวิถี หน้า 82–83.)
  */
 import { birthWeekday, type DayPlanet } from './birthday.js';
-import type { YMD } from './julian.js';
+import { isValidYmd, type YMD } from './julian.js';
 
 /** The ทักษา order of the planets. */
 export const TAKSA_ORDER: readonly DayPlanet[] = Object.freeze<DayPlanet[]>([1, 2, 3, 4, 7, 5, 8, 6]);
@@ -52,4 +57,45 @@ export interface BirthTaksa {
 export function birthTaksa(date: YMD, hour?: number, minute = 0): BirthTaksa {
   const w = birthWeekday(date, hour, minute);
   return { planet: w.planet, dayTh: w.dayTh, places: taksa(w.planet) };
+}
+
+/** The ring ทักษาจร counts round: {@link TAKSA_ORDER} with the centre (9) after อาทิตย์. */
+export const TAKSA_TRANSIT_RING: readonly (DayPlanet | 9)[] = Object.freeze<(DayPlanet | 9)[]>([1, 9, 2, 3, 4, 7, 5, 8, 6]);
+
+export interface TaksaTransitYear {
+  /** The running age the year was counted for. */
+  age: number;
+  /** age mod 9, with 0 counted as 9: how many places were counted. */
+  count: number;
+  /** Where the count ended: a planet 1–8, or 9 for the centre (ภูมิกลาง). */
+  landed: DayPlanet | 9;
+  /** The planet that becomes บริวาร for the year (พฤหัสบดี when the count ends on the centre). */
+  planet: DayPlanet;
+  /** The planet in each place for the year (บริวารจร … กาลกิณีจร). */
+  places: Record<TaksaPlace, DayPlanet>;
+}
+
+/**
+ * ทักษาจร for one year of life. `age` is the running age (อายุย่าง), a whole number from 1:
+ * on the birthday the new year starts (see {@link runningAge}).
+ */
+export function taksaTransitYear(birthPlanet: DayPlanet, age: number): TaksaTransitYear {
+  checkPlanet(birthPlanet);
+  if (!Number.isInteger(age) || age < 1 || age > 200) throw new RangeError('age is the running age, a whole number 1–200');
+  const count = age % 9 || 9;
+  const landed = TAKSA_TRANSIT_RING[(TAKSA_TRANSIT_RING.indexOf(birthPlanet) + count - 1) % 9];
+  const planet: DayPlanet = landed === 9 ? 5 : landed;
+  return { age, count, landed, planet, places: taksa(planet) };
+}
+
+/**
+ * The running age (อายุย่าง) on a date: whole years completed plus one. On the birthday itself
+ * the new year has begun (born 26 Aug 2540 → 26 Aug 2569 is age 30).
+ */
+export function runningAge(birth: YMD, on: YMD): number {
+  const k = (d: YMD) => d.month * 100 + d.day;
+  if (![birth, on].every((d) => typeof d === 'object' && d !== null && isValidYmd(d))) throw new RangeError('birth and on must be calendar dates');
+  const full = on.year - birth.year - (k(on) < k(birth) ? 1 : 0);
+  if (full < 0) throw new RangeError('on is before birth');
+  return full + 1;
 }
