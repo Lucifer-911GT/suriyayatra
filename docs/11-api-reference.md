@@ -172,6 +172,8 @@
 | `csOfDay` | `(date) => number` | จ.ศ. ที่เปลี่ยนตอนเถลิงศก | 0.2.0 |
 | `isRiangmon` | `(waxing, kham) => boolean` | | 0.2.0 |
 | `moonNakshatras` | `(date) => NakshatraSpan[]` | ฤกษ์บนตลอดวัน | 0.2.0 |
+| `moonTithis` | `(date) => TithiSpan[]` | ดิถีเพียรตลอดวัน | 0.2.3 |
+| `eraDay` | `(date) => EraDay` | อัตตาประสงค์ของวัน (หรคุณ สุรทิน กัมมัชพล อุจจพล อวมาน มาสเกณฑ์ ดิถี วาร) | 0.2.3 |
 | `KALA_TH`, `GOOD_DITHI`, `BAD_DITHI` | ตาราง | | 0.2.0 |
 | types | `ThaiDayRules`, `Ban`, `BanKey`, `KalaKey`, `GoodDithi`, `NakshatraSpan` | | 0.2.0 |
 

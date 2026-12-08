@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## Unreleased (0.2.3)
+
+### Added
+
+- `moonTithis(date)` — ดิถีเพียร through a day: the true tithi from the Moon's distance ahead of
+  the Sun (720′ each), with the first whole minute of each change on the almanac clock. Type
+  `TithiSpan`.
+- `eraDay(date)` — the day's อัตตาประสงค์: หรคุณ, สุรทิน, กัมมัชพล, อุจจพล, อวมาน, มาสเกณฑ์, ดิถี and
+  วาร, in the Chula Sakarat year the day falls in. Type `EraDay`. Both match myhora for 1 and 16
+  Dec 2026.
 
 ### Docs
 
