@@ -104,13 +104,17 @@ export interface RisingStart {
  *
  * `sun` matches {@link ascendant}: with `'sunrise'` (default) the times come from the Sun at
  * sunrise; with `'birth'` the Sun moves on through the day, so each `start` is the first whole
- * minute at which `ascendant({ at, sunrise, sun: 'birth' })` is in that sign.
+ * minute at which `ascendant({ at, sunrise, sun: 'birth' })` is in that sign. That needs the
+ * table to add up to one day (1440 minutes), as rising times do; any other table is refused.
  */
 export function risingSchedule(at: Moment, sunrise = 360, table: readonly number[] = RISING_SAMANYA, sun: AscendantSun = 'sunrise'): RisingStart[] {
   assertMoment(at);
   checkSunrise(sunrise);
   checkTable(table);
   if (sun !== 'sunrise' && sun !== 'birth') throw new RangeError("sun must be 'sunrise' or 'birth'");
+  if (sun === 'birth' && Math.abs(table.reduce((a, b) => a + b, 0) - MINUTES_PER_DAY) > 1e-6) {
+    throw new RangeError("sun 'birth' needs a rising-time table that adds up to 1440 minutes");
+  }
   return sun === 'birth' ? risingFromMovingSun(at.jdn, sunrise, table) : risingFromSunriseSun(at.jdn, sunrise, table);
 }
 

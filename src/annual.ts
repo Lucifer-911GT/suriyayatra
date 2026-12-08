@@ -70,9 +70,10 @@ export function solarReturn(birth: Moment, year: number): SolarReturn {
   assertMoment(birth);
   if (!Number.isInteger(year)) throw new RangeError('year must be a whole number');
   const born = fromJdn(birth.jdn);
+  if (year < born.year) throw new RangeError('year is before the year of birth');
   const target = sunLongitude(birth);
-  // Around the birthday in that year; the Thai year runs about 20 minutes longer than the
-  // calendar year, so the return drifts about a day every 70 years.
+  // Around the birthday in that year; the Thai year (≈365.2588 days) runs about 23 minutes
+  // longer than the calendar year, so the return drifts about a day every 61 years.
   const day = Math.min(born.day, 28);
   const centre = toJdn({ year, month: born.month, day }) * MINUTES_PER_DAY;
   const t = sunReaches(target, centre - 20 * MINUTES_PER_DAY, centre + 20 * MINUTES_PER_DAY);

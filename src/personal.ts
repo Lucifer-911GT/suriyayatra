@@ -13,7 +13,8 @@ import type { DayPlanet } from './birthday.js';
 import { SIGN_RULERS, dignityPlanet } from './dignity.js';
 import { fromJdn, isValidYmd, toJdn, type YMD } from './julian.js';
 import type { NatalChart } from './natal.js';
-import { chartSigns, signCount, type ChartPointName } from './relations.js';
+import { chartSigns } from './chart-signs.js';
+import { signCount, type ChartPointName } from './relations.js';
 import { MAHA_TAKSA_YEARS } from './annual.js';
 import { TAKSA_ORDER } from './taksa.js';
 
@@ -254,19 +255,20 @@ export function transitHighlights(chart: NatalChart, from: YMD, to: YMD, bodies:
     if (toJdn(window.to) < a || toJdn(window.from) > b) return;
     out.push({ body, sign, trigger, at, window, sunSign, sunCount: signCount(sign, sunSign), hits, causeHouses: housesRuledBy(chart, body) });
   };
-  const list: Body[] = bodies.filter((x: Body) => x !== 'sun');
+  const list: Body[] = [...new Set(bodies)].filter((x) => x !== 'sun');
   for (const ing of ingresses(list, lo, hi)) {
     const hits = hitsIn(ing.to);
     if (!hits.length) continue;
     const sunSign = positions(ing.at).sun.sign;
     if (lit(ing.to, sunSign)) push(ing.body, ing.to, 'ingress', ing.at, sunSign, hits);
   }
+  // Each sign the Sun moves flips the count from odd to even, so a sign lit now was not lit before.
   for (const s of ingresses('sun', lo, hi)) {
     const here = positions(s.at);
     for (const body of list) {
       const sign = here[body].sign;
       const hits = hitsIn(sign);
-      if (hits.length && lit(sign, s.to) && !lit(sign, s.from)) push(body, sign, 'sun', s.at, s.to, hits);
+      if (hits.length && lit(sign, s.to)) push(body, sign, 'sun', s.at, s.to, hits);
     }
   }
   return out.sort((x, y) => x.at.jdn - y.at.jdn || x.at.minute - y.at.minute);

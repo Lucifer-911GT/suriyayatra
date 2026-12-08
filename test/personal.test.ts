@@ -52,6 +52,9 @@ describe('runningAge', () => {
   });
   it('refuses a date before birth', () => {
     expect(() => runningAge({ year: 2026, month: 2, day: 1 }, { year: 2026, month: 1, day: 31 })).toThrow(RangeError);
+    expect(() => runningAge({ year: 2000, month: 13, day: 40 }, { year: 2020, month: 1, day: 1 })).toThrow(RangeError);
+    expect(() => runningAge({ year: 2000, month: 2, day: 30 }, { year: 2020, month: 1, day: 1 })).toThrow(RangeError);
+    expect(() => runningAge(null as never, { year: 2020, month: 1, day: 1 })).toThrow(RangeError);
   });
 });
 
@@ -94,6 +97,12 @@ describe("risingSchedule with sun: 'birth'", () => {
     expect(risingSchedule(d, 362)).toEqual(risingSchedule(d, 362, undefined, 'sunrise'));
     expect(() => risingSchedule(d, 362, undefined, 'noon' as never)).toThrow(RangeError);
   });
+
+  it("refuses 'birth' with a table that does not add up to one day", () => {
+    const d = endOfDay({ year: 2026, month: 11, day: 21 });
+    expect(() => risingSchedule(d, 360, Array(12).fill(100), 'birth')).toThrow(RangeError);
+    expect(() => risingSchedule(d, 360, Array(12).fill(100))).not.toThrow();
+  });
 });
 
 describe('ดวงประจำปี (solarReturn)', () => {
@@ -113,8 +122,10 @@ describe('ดวงประจำปี (solarReturn)', () => {
     expect(solarReturn(fromThaiTime({ year: 1984, month: 11, day: 15 }, 11, 30), 2026).day.dayTh).toBe('จันทร์');
   });
 
-  it('refuses a year that is not whole', () => {
+  it('refuses a year that is not whole, or before the birth', () => {
     expect(() => solarReturn(birth, 2026.5)).toThrow(RangeError);
+    expect(() => solarReturn(birth, 1996)).toThrow(RangeError);
+    expect(() => solarReturn(birth, 1997)).not.toThrow();
   });
 });
 
@@ -254,6 +265,11 @@ describe('ดาวจรให้ผล (transitHighlights)', () => {
       expect(positions(h.at).sun.sign).toBe(h.sunSign);
       expect(positions({ jdn: h.at.jdn, minute: h.at.minute - 1 }).sun.sign).not.toBe(h.sunSign);
     }
+  });
+
+  it('lists each body once even when it is passed twice', () => {
+    const once = transitHighlights(chart, from, to, ['mars']);
+    expect(transitHighlights(chart, from, to, ['mars', 'mars'])).toEqual(once);
   });
 
   it('refuses a span over 400 days', () => {

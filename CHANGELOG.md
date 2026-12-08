@@ -6,13 +6,15 @@
 
 - `risingSchedule(at, sunrise, table, sun)`: a fourth argument `sun: 'sunrise' | 'birth'`, the same
   choice as `ascendant`. With `'birth'` the Sun moves through the day and each start is the first
-  whole minute the ascendant is in that sign. Default `'sunrise'`; results without it are unchanged.
+  whole minute the ascendant is in that sign; it needs a table that adds up to 1440 minutes. Default
+  `'sunrise'`; results without it are unchanged.
 - **ทักษาจรประจำปี**: `taksaTransitYear(birthPlanet, age)` — the running age divided by 9, the
   remainder counted from the birth planet round `TAKSA_TRANSIT_RING` (the eight planets with the
   centre after อาทิตย์); 0 counts as 9, the centre gives พฤหัสบดี. Matches myhora's
   "นับอายุจรตากลาง". `runningAge(birth, on)` for อายุย่าง. Type `TaksaTransitYear`.
 - **ดวงประจำปี**: `solarReturn(birth, year)` — the first whole minute the Sun is back at its birth
   longitude, in almanac and Thai time, with the day named as `birthWeekday` does (โคลวิถี 95–98).
+  A year before the year of birth is refused.
 - **อนุทักษา**: `anuTaksaYear(birth, year)` — eight periods in the ทักษา order from the year chart's
   planet, each lasting 360° × มหาทักษา strength ÷ 108 of the Sun's motion, ending at the next year
   chart (โคลวิถี 98). `MAHA_TAKSA_YEARS`. Types `SolarReturn`, `AnuTaksaYear`, `AnuTaksaPeriod`.

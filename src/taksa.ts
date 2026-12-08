@@ -14,7 +14,7 @@
  * centre gives พฤหัสบดี. (ตำราพื้นฐาน หน้า 28–29; โคลวิถี หน้า 82–83.)
  */
 import { birthWeekday, type DayPlanet } from './birthday.js';
-import type { YMD } from './julian.js';
+import { isValidYmd, type YMD } from './julian.js';
 
 /** The ทักษา order of the planets. */
 export const TAKSA_ORDER: readonly DayPlanet[] = Object.freeze<DayPlanet[]>([1, 2, 3, 4, 7, 5, 8, 6]);
@@ -94,7 +94,7 @@ export function taksaTransitYear(birthPlanet: DayPlanet, age: number): TaksaTran
  */
 export function runningAge(birth: YMD, on: YMD): number {
   const k = (d: YMD) => d.month * 100 + d.day;
-  if (![birth, on].every((d) => d && Number.isInteger(d.year) && Number.isInteger(d.month) && Number.isInteger(d.day))) throw new RangeError('Dates need whole year, month and day');
+  if (![birth, on].every((d) => typeof d === 'object' && d !== null && isValidYmd(d))) throw new RangeError('birth and on must be calendar dates');
   const full = on.year - birth.year - (k(on) < k(birth) ? 1 : 0);
   if (full < 0) throw new RangeError('on is before birth');
   return full + 1;
