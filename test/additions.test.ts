@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BODIES, HOUSE_TH, NAKSHATRA_TH, THAI_PROVINCES, TAKSA_PLACES, ascendant, birthTaksa, clock, csOfDay, drekkana,
-  fromThaiTime, house, kalayok, moonNakshatras, nakshatra, natalChart, navamsa, provinceByCode, provinceSunrise,
+  eraDay, eraYear, fromThaiTime, house, kalayok, moonNakshatras, moonTithis, nakshatra, natalChart, navamsa, provinceByCode, provinceSunrise,
   sunriseMinute, taksa, taksaPlace, thaiDayRules, toJdn, BAD_DITHI, type DayPlanet,
 } from '../src/index.js';
 
@@ -175,5 +175,47 @@ describe('ฤกษ์ตามตำรา', () => {
   });
   it('kalayok refuses a year beyond exact arithmetic', () => {
     expect(() => kalayok(2 ** 53)).toThrow(RangeError);
+  });
+});
+
+describe('ดิถีเพียร (moonTithis)', () => {
+  it('matches myhora: ขึ้น 8 ค่ำ 14:33 on 16 Dec 2026, แรม 8 ค่ำ 04:53 on 1 Dec', () => {
+    expect(moonTithis({ year: 2026, month: 12, day: 16 })).toEqual([
+      { tithi: 7, waxing: true, kham: 7, from: 0, to: 873 },
+      { tithi: 8, waxing: true, kham: 8, from: 873, to: 1440 },
+    ]);
+    expect(moonTithis({ year: 2026, month: 12, day: 1 }).map((t) => [t.tithi, t.waxing, t.kham, clock(t.from)])).toEqual([
+      [22, false, 7, '00:00'], [23, false, 8, '04:53'],
+    ]);
+  });
+
+  it('covers the whole day in order, a tithi apart', () => {
+    for (let day = 1; day <= 31; day++) {
+      const spans = moonTithis({ year: 2027, month: 1, day });
+      expect(spans[0].from).toBe(0);
+      expect(spans[spans.length - 1].to).toBe(1440);
+      for (let i = 1; i < spans.length; i++) {
+        expect(spans[i].from).toBe(spans[i - 1].to);
+        expect(spans[i].tithi).toBe((spans[i - 1].tithi % 30) + 1);
+      }
+    }
+  });
+});
+
+describe('อัตตาประสงค์ของวัน (eraDay)', () => {
+  it('matches myhora for 16 and 1 Dec 2026', () => {
+    expect(eraDay({ year: 2026, month: 12, day: 16 })).toEqual({
+      cs: 1388, horakhun: 507224, suratin: 244, kammacaphon: 195511, uccapon: 2411, avoman: 518, masaken: 17176, tithi: 7, wan: 4,
+    });
+    expect(eraDay({ year: 2026, month: 12, day: 1 })).toMatchObject({
+      horakhun: 507209, suratin: 229, masaken: 17175, avoman: 353, kammacaphon: 183511, uccapon: 2396, tithi: 22, wan: 3,
+    });
+  });
+
+  it('starts the year at เถลิงศก: สุรทิน 0 and the year\'s own values', () => {
+    const d = eraDay({ year: 2026, month: 4, day: 16 });
+    const y = eraYear(1388);
+    expect(d).toMatchObject({ cs: 1388, suratin: 0, horakhun: y.horakhun, kammacaphon: y.kammacaphon, avoman: y.avoman, masaken: y.masaken, tithi: y.tithi });
+    expect(eraDay({ year: 2026, month: 4, day: 15 }).cs).toBe(1387);
   });
 });

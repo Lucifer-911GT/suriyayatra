@@ -17,7 +17,7 @@
  */
 import { MINUTES_PER_DAY, fromThaiTime, moonLongitude, sunLongitude } from './astro.js';
 import { weekday, type Weekday } from './birthday.js';
-import { eraYear } from './era.js';
+import { HORAKHUN_JDN, KAMMACAPHON_PER_DAY, eraYear } from './era.js';
 import { MAX_ABS_YEAR, toJdn, type YMD } from './julian.js';
 import { toThaiLunar } from './lunar.js';
 import { mod } from './math.js';
@@ -168,6 +168,43 @@ export interface NakshatraSpan {
   to: number;
 }
 
+/** A ดิถีเพียร (true tithi) during a day: from/to are minutes on the UTC+06:42 clock (0–1440). */
+export interface TithiSpan {
+  /** 1–30: 1–15 ขึ้น 1–15 ค่ำ, 16–30 แรม 1–15 ค่ำ. */
+  tithi: number;
+  waxing: boolean;
+  /** ค่ำ, 1–15. */
+  kham: number;
+  from: number;
+  to: number;
+}
+
+/**
+ * ดิถีเพียร: the true tithi through a day, from the Moon's distance ahead of the Sun (720′ each,
+ * 30 in a lunar month), 00:00 to 24:00 on the UTC+06:42 clock. It need not match the day's ขึ้น /
+ * แรม in the lunar calendar, which counts whole days. Each change is the first whole minute in the
+ * new tithi. A day has one or two spans, rarely three.
+ */
+export function moonTithis(date: YMD): TithiSpan[] {
+  const jdn = toJdn(date);
+  const at = (minute: number) => Math.floor(mod(moonLongitude({ jdn, minute }) - sunLongitude({ jdn, minute }), 21600) / 720);
+  const span = (i: number, from: number, to: number): TithiSpan => ({ tithi: i + 1, waxing: i < 15, kham: (i % 15) + 1, from, to });
+  const spans: TithiSpan[] = [];
+  const STEP = 15;
+  let start = 0;
+  let cur = at(0);
+  for (let t = STEP; t <= MINUTES_PER_DAY; t += STEP) {
+    if (at(t) === cur) continue;
+    let lo = t - STEP, hi = t;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (at(mid) === cur) lo = mid; else hi = mid; }
+    spans.push(span(cur, start, hi));
+    start = hi;
+    cur = at(hi);
+  }
+  if (start < MINUTES_PER_DAY) spans.push(span(cur, start, MINUTES_PER_DAY));
+  return spans;
+}
+
 /**
  * ฤกษ์บน: the Moon's นักษัตร through a day, from 00:00 to 24:00 on the UTC+06:42 clock (convert
  * with THAI_TIME_OFFSET_MINUTES for Thai time). The Moon passes one นักษัตร in about a day, so a
@@ -191,4 +228,51 @@ export function moonNakshatras(date: YMD): NakshatraSpan[] {
   // A change at exactly 24:00 belongs to the next day: no empty span at the end.
   if (start < MINUTES_PER_DAY) spans.push({ nakshatra: cur + 1, reuk: REUK_GROUPS[cur % 9], from: start, to: MINUTES_PER_DAY });
   return spans;
+}
+
+/** The day's อัตตาประสงค์ (the almanac's counters for casting a chart by hand). */
+export interface EraDay {
+  /** Chula Sakarat year of the day (changes at เถลิงศก). */
+  cs: number;
+  /** Days since the epoch (หรคุณ). */
+  horakhun: number;
+  /** Days since เถลิงศก (สุรทิน), 0 on เถลิงศก day. */
+  suratin: number;
+  /** กัมมัชพล of the day: 800 × สุรทิน + the year's กัมมัชพล. */
+  kammacaphon: number;
+  /** อุจจพล, 0–3231. */
+  uccapon: number;
+  /** อวมาน, 0–691. */
+  avoman: number;
+  /** มาสเกณฑ์. */
+  masaken: number;
+  /** ดิถี, 0–29. */
+  tithi: number;
+  /** วาร: หรคุณ mod 7 (0 = เสาร์, 1 = อาทิตย์ … 6 = ศุกร์). */
+  wan: number;
+}
+
+/**
+ * อัตตาประสงค์ of a day: the year-start formulas run with the day's หรคุณ, in the Chula Sakarat
+ * year the day falls in (it changes at เถลิงศก). Matches myhora's ตั้งอัตตา for the day.
+ */
+export function eraDay(date: YMD): EraDay {
+  const cs = csOfDay(date);
+  const jdn = toJdn(date);
+  const y = eraYear(cs);
+  const horakhun = jdn - HORAKHUN_JDN;
+  const suratin = horakhun - y.horakhun;
+  const a = horakhun * 11 + 650;
+  const q = Math.floor(a / 692);
+  return {
+    cs,
+    horakhun,
+    suratin,
+    kammacaphon: suratin * KAMMACAPHON_PER_DAY + y.kammacaphon,
+    uccapon: (horakhun + 2611) % 3232,
+    avoman: a % 692,
+    masaken: Math.floor((q + horakhun) / 30),
+    tithi: (q + horakhun) % 30,
+    wan: horakhun % 7,
+  };
 }
