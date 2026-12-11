@@ -18,6 +18,13 @@ import { HOUSE_TH, type NatalChart } from './natal.js';
 import { planetBody, tanusesh as tanuseshOf } from './relations.js';
 
 export interface RasiChartColors {
+  /**
+   * The square behind everything outside the sign ring, where house names and transits are
+   * written. Defaults to `background`, including a `background` you pass. `'none'` (or
+   * `'transparent'`) leaves it out, so a page or card behind the chart shows through the corners.
+   */
+  canvas: string;
+  /** Inside the chart (the inner circle). */
   background: string;
   ring: string;
   signText: string;
@@ -32,7 +39,7 @@ export interface RasiChartColors {
 }
 
 export const RASI_CHART_COLORS: Readonly<RasiChartColors> = Object.freeze({
-  background: '#fffdf7', ring: '#f6efe0', signText: '#7a4b12', line: '#3b3b3b', body: '#1f2a44',
+  canvas: '#fffdf7', background: '#fffdf7', ring: '#f6efe0', signText: '#7a4b12', line: '#3b3b3b', body: '#1f2a44',
   lagna: '#b3261e', ruler: '#2f7d4a', house: '#9a6a2f', transit: '#3d5a99', mark: '#b3261e', centre: '#1f2a44',
 });
 
@@ -57,7 +64,10 @@ export interface RasiChartOptions {
   transitRetrograde?: readonly Body[];
   /** Accessible title, at most 200 characters, no control characters. Default "ดวงราศีจักร". */
   title?: string;
-  /** Colours as #rgb, #rrggbb or #rrggbbaa. */
+  /**
+   * Colours as #rgb, #rrggbb or #rrggbbaa. `canvas` may also be `'none'` or `'transparent'` for
+   * no square behind the chart; when it is not given it follows `background`.
+   */
   colors?: Partial<RasiChartColors>;
   /**
    * A watermark, in two layers: text tiled across the chart so faint the eye hardly sees it (it
@@ -72,6 +82,8 @@ export interface RasiChartOptions {
 // ── validation ──────────────────────────────────────────────────────────────
 
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+/** Canvas values that mean "draw no square". */
+const NO_CANVAS: readonly string[] = ['none', 'transparent'];
 /** Characters XML does not allow, and unpaired surrogates. */
 const NOT_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 const isBody = (b: unknown): b is Body => typeof b === 'string' && (BODIES as readonly string[]).includes(b);
@@ -150,15 +162,23 @@ function checkInputs(chart: NatalChart, options: RasiChartOptions | null | undef
     throw new RangeError('title must be text of at most 200 characters without control characters');
   }
   const colors = { ...RASI_CHART_COLORS };
+  let canvasGiven = false;
   if (colorsIn !== undefined && colorsIn !== null) {
     if (typeof colorsIn !== 'object' || Array.isArray(colorsIn)) throw new RangeError('colors must be an object');
     for (const k of ownKeys(colorsIn, Object.keys(RASI_CHART_COLORS).length, 'colors')) {
       if (!own(RASI_CHART_COLORS, k)) throw new RangeError('Unknown colour name');
       const v: unknown = (colorsIn as Record<string, unknown>)[k];
-      if (typeof v !== 'string' || !HEX.test(v)) throw new RangeError('Colours must be #rgb, #rrggbb or #rrggbbaa');
+      if (k === 'canvas') {
+        if (typeof v !== 'string' || !(HEX.test(v) || NO_CANVAS.includes(v))) throw new RangeError("canvas must be #rgb, #rrggbb, #rrggbbaa, 'none' or 'transparent'");
+        canvasGiven = true;
+      } else if (typeof v !== 'string' || !HEX.test(v)) {
+        throw new RangeError('Colours must be #rgb, #rrggbb or #rrggbbaa');
+      }
       colors[k as keyof RasiChartColors] = v;
     }
   }
+  // Unless given, the square outside the ring is the chart's own background, as before canvas existed.
+  if (!canvasGiven) colors.canvas = colors.background;
   const bodies = new Map<Body, Position>();
   for (const b of BODIES) bodies.set(b, position(longitudeOf(chart.bodies[b])));
   let transit: Map<Body, Position> | null = null;
@@ -462,7 +482,7 @@ export function rasiChartSvg(chart: NatalChart, options?: RasiChartOptions | nul
   const desc = `ลัคนา${SIGN_TH[o.asc.sign]} ${o.asc.degree}° ${o.asc.minute}′; ` +
     BODIES.map((b) => `${BODY_TH[b]} ${SIGN_TH[o.bodies.get(b)!.sign]}${o.retro.has(b) ? ' (พักร์)' : ''}`).join('; ');
   const body: string[] = [];
-  body.push(`<rect width="${W}" height="${W}" fill="${col.background}"/>`);
+  if (!NO_CANVAS.includes(col.canvas)) body.push(`<rect width="${W}" height="${W}" fill="${col.canvas}"/>`);
   body.push(`<circle cx="${f(c)}" cy="${f(c)}" r="${f(R)}" fill="${col.ring}" stroke="${col.signText}" stroke-width="1.5"/>`);
   body.push(`<circle cx="${f(c)}" cy="${f(c)}" r="${f(r)}" fill="${col.background}" stroke="${col.signText}" stroke-width="2"/>`);
   body.push(`<g stroke="${col.line}" stroke-width="1">${lines.map(([x1, y1, x2, y2]) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`).join('')}</g>`);
