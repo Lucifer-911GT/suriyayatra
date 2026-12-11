@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.5 (2026-12-12)
+
+### Docs
+
+- README: the first screen shows what the package does — badges, a one-line English summary, the
+  rasi chart, a four-line quick start and why suriyayatra's dates differ from astronomical
+  libraries. The full API table and the watermark details move to `docs/11-api-reference.md` and
+  `docs/08-rasi-chart.md`, which already held them. Images use absolute URLs so they show on npm.
+  The English section gets an example. No code changes.
+
 ## 0.2.4 (2026-12-11)
 
 ### Added
