@@ -63,12 +63,13 @@ svg.length > 0; // → true
 ```ts
 import { RASI_CHART_COLORS } from 'suriyayatra';
 
-RASI_CHART_COLORS; // → { background: '#fffdf7', ring: '#f6efe0', signText: '#7a4b12', line: '#3b3b3b', body: '#1f2a44', lagna: '#b3261e', ruler: '#2f7d4a', house: '#9a6a2f', transit: '#3d5a99', mark: '#b3261e', centre: '#1f2a44' }
+RASI_CHART_COLORS; // → { canvas: '#fffdf7', background: '#fffdf7', ring: '#f6efe0', signText: '#7a4b12', line: '#3b3b3b', body: '#1f2a44', lagna: '#b3261e', ruler: '#2f7d4a', house: '#9a6a2f', transit: '#3d5a99', mark: '#b3261e', centre: '#1f2a44' }
 ```
 
 | ชื่อ | ใช้กับ |
 |---|---|
-| `background` | พื้นภาพ |
+| `canvas` | พื้นสี่เหลี่ยมนอกวงแหวน (มุมภาพ ชื่อภพ ดวงจร) ถ้าไม่ส่งจะใช้สีเดียวกับ `background` รับ `'none'` หรือ `'transparent'` เพื่อไม่วาดพื้นนี้เลย |
+| `background` | พื้นในวง |
 | `ring` | แถบวงนอกที่เขียนชื่อราศี |
 | `signText` | ชื่อราศี |
 | `line` | เส้นวงและเส้นแบ่งช่อง |
@@ -80,13 +81,22 @@ RASI_CHART_COLORS; // → { background: '#fffdf7', ring: '#f6efe0', signText: '#
 | `mark` | เครื่องหมาย พ และ × |
 | `centre` | องศาในช่องกลาง |
 
-ส่งเฉพาะสีที่ต้องการเปลี่ยน รับเฉพาะรหัส hex `#rgb`, `#rrggbb`, `#rrggbbaa` ชื่อสีที่ไม่รู้จัก throw `RangeError`
+ส่งเฉพาะสีที่ต้องการเปลี่ยน รับเฉพาะรหัส hex `#rgb`, `#rrggbb`, `#rrggbbaa` (`canvas` รับ `'none'` และ `'transparent'` เพิ่ม) ชื่อสีที่ไม่รู้จัก throw `RangeError`
 
 ```ts
 import { natalChart, fromThaiTime, rasiChartSvg } from 'suriyayatra';
 
 const chart = natalChart({ at: fromThaiTime({ year: 1961, month: 4, day: 2 }, 16, 30) });
 rasiChartSvg(chart, { colors: { background: '#0b2b33', line: '#ffffff', body: '#ffe08a' } }).includes('#0b2b33'); // → true
+```
+
+วางผังบนการ์ดหรือพื้นสีอื่น: ตั้ง `canvas: 'none'` มุมนอกวงแหวนจะโปร่งให้เห็นพื้นด้านหลัง ส่วนในวงยังเป็นสี `background` ชื่อภพ ดวงจร และลายน้ำยังวาดตามปกติ จึงควรเลือกสี `house` และ `transit` ให้อ่านออกบนพื้นนั้น
+
+```ts
+import { natalChart, fromThaiTime, rasiChartSvg } from 'suriyayatra';
+
+const chart = natalChart({ at: fromThaiTime({ year: 1961, month: 4, day: 2 }, 16, 30) });
+rasiChartSvg(chart, { colors: { canvas: 'none', background: '#ffffff' } }).includes('<rect'); // → false
 ```
 
 ## ลายน้ำ

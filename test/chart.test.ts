@@ -376,3 +376,60 @@ describe('review round two', () => {
     expect(list).toContainEqual({ from: 'saturn', to: 'sun', kind: 'leng', strength: 100 });
   });
 });
+
+describe('rasiChartSvg: canvas (the square outside the ring)', () => {
+  const chart = natalChart({ at: fromThaiTime(d(1961, 4, 2), 16, 30) });
+  const sha = async (s: string) =>
+    [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const full = (W: number) => new RegExp(`<rect width="${W}" height="${W}"[^>]*/>`, 'g');
+  const inner = (svg: string) => svg.match(/<circle [^>]*\/>/g)![1];
+
+  it('draws byte for byte what 0.2.3 drew when canvas is not given', async () => {
+    // sha-256 of the output of 0.2.3, before canvas was added
+    const tr = positions(d(2026, 11, 26));
+    expect(await sha(rasiChartSvg(chart))).toBe('bb149133217370da98512b9ef5e5d6436a1ba1ec9130619f9bcfa38ad0b9bce6');
+    expect(await sha(rasiChartSvg(chart, { size: 480, rulers: true, houses: true, tanusesh: true, retrograde: ['mercury'], transit: tr, transitRetrograde: ['saturn'], centerLabel: true })))
+      .toBe('b0435ade420faa09ee72f8fa511eb452ecccc279a09b01c6c5d4009bbd722096');
+    expect(await sha(rasiChartSvg(chart, { colors: { background: '#0b2b33', line: '#ffffff', body: '#ffe08a' } })))
+      .toBe('7d9e02ca6ea97d7a4af0a58fe31a7d910200d010a3706445d155c4a5f4e0b019');
+    expect(await sha(rasiChartSvg(chart, { colors: { background: '#ffffff00' }, watermark: false })))
+      .toBe('f787331d122d5bd44d752557f98f930c061be12bfc0bcf280e1d8b71e348552f');
+    expect(await sha(rasiChartSvg(chart, { center: 'ascendant', size: 1200, watermark: 'abc' })))
+      .toBe('b7d6ad1bb2fa2e6f3d274634d2bb549a0f6a09ac03c51086cef56a60aef21443');
+  });
+
+  it('defaults to the background, and follows a background that is passed', () => {
+    expect(RASI_CHART_COLORS.canvas).toBe(RASI_CHART_COLORS.background);
+    const svg = rasiChartSvg(chart, { colors: { background: '#0b2b33' } });
+    expect(svg.match(full(600))).toEqual(['<rect width="600" height="600" fill="#0b2b33"/>']);
+    expect(inner(svg)).toContain('fill="#0b2b33"');
+  });
+
+  it("'none' and 'transparent' leave the square out; the chart inside keeps its background", () => {
+    for (const canvas of ['none', 'transparent']) {
+      const svg = rasiChartSvg(chart, { houses: true, transit: positions(d(2026, 11, 26)), colors: { canvas, background: '#ffffff' } });
+      expect(svg).not.toMatch(/<rect /);
+      expect(svg).not.toContain(`fill="${canvas}"`);
+      expect(inner(svg)).toContain('fill="#ffffff"');
+      expect(svg).toContain('>ตนุ<'); // house names and the watermark are still drawn
+      expect(readRasiWatermark(svg)).toBe('suriyayatra');
+      expect(wellFormed(svg)).toBe(true);
+      expect(svg).not.toMatch(/<script|href|url\(|on[a-z]+=/i);
+    }
+  });
+
+  it('takes a colour, alpha included, for the square alone', () => {
+    const svg = rasiChartSvg(chart, { colors: { canvas: '#ffffff00' } });
+    expect(svg.match(full(600))).toEqual(['<rect width="600" height="600" fill="#ffffff00"/>']);
+    expect(inner(svg)).toContain(`fill="${RASI_CHART_COLORS.background}"`);
+  });
+
+  it("refuses 'none' for any other colour, and junk for the canvas", () => {
+    for (const k of ['ring', 'background', 'line']) {
+      expect(() => rasiChartSvg(chart, { colors: { [k]: 'none' } })).toThrow('Colours must be #rgb, #rrggbb or #rrggbbaa');
+    }
+    for (const v of ['red', 'None', '', '#12', 12]) {
+      expect(() => rasiChartSvg(chart, { colors: { canvas: v as never } })).toThrow(RangeError);
+    }
+  });
+});

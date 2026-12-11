@@ -201,7 +201,7 @@
 |---|---|---|---|
 | `rasiChartSvg` | `(chart, options?) => string` | SVG ดวงราศีจักร | 0.2.1 |
 | `readRasiWatermark` | `(svg: string) => string \| null` | อ่านลายน้ำใน `<metadata>` | 0.2.1 |
-| `RASI_CHART_COLORS` | สีเริ่มต้น | | 0.2.1 |
+| `RASI_CHART_COLORS` | สีเริ่มต้น | | 0.2.1 (`canvas` 0.2.4) |
 | types | `RasiChartOptions`, `RasiChartColors` | | 0.2.1 |
 
 ## ช่วงที่ตรวจแล้ว

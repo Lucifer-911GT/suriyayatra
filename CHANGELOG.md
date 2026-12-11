@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (0.2.4)
+
+### Added
+
+- `rasiChartSvg`: a `canvas` colour for the square outside the sign ring. It defaults to
+  `background`, including a `background` you pass, so charts drawn without it are unchanged byte
+  for byte. `'none'` or `'transparent'` leaves the square out, for a chart on a card or page of
+  another colour: `colors: { canvas: 'none', background: '#ffffff' }` keeps the inside white with
+  clear corners. Only `canvas` takes `'none'`. `RASI_CHART_COLORS` gains `canvas`.
+
 ## 0.2.3 (2026-12-09)
 
 ### Added
